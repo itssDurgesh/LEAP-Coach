@@ -166,7 +166,7 @@ function Account() {
                 hint={
                   usernameLocked
                     ? "Your permanent @handle, used to tag you in discussions. It can't be changed."
-                    : "Your unique @handle, used to tag you in the discussion board. Choose carefully — it can't be changed later."
+                    : "Your unique @handle, used to tag you in the discussion board. Choose carefully, because it can't be changed later."
                 }
                 error={unameError || undefined}
               >
@@ -192,7 +192,7 @@ function Account() {
                   value={form.bio}
                   onChange={(e) => set({ bio: e.target.value })}
                   className={cn(FIELD, "min-h-[88px]")}
-                  placeholder="A few lines about yourself…"
+                  placeholder="A few lines about yourself"
                 />
               </Field>
 
@@ -380,7 +380,7 @@ function TelegramConnect() {
         <p className="text-xs font-medium text-muted">Telegram linking becomes available once you&apos;re signed in and the app is connected to its database.</p>
       )}
       {pending && !linked && (
-        <p className="text-sm text-v2-body">Opened Telegram — press <b>Start</b> in the chat to finish linking…</p>
+        <p className="text-sm text-v2-body">Telegram is open. Press <b>Start</b> in the chat to finish linking.</p>
       )}
       {error && <p className="text-sm font-medium text-lv-people-dark">{error}</p>}
 

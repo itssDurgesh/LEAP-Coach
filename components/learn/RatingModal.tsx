@@ -72,7 +72,7 @@ export function RatingModal({
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-muted">
             {existing
-              ? "You rated this before — updating replaces your earlier rating."
+              ? "You rated this before. Saving again replaces your earlier rating."
               : "Your rating is shown on the topic and helps other learners choose."}
           </p>
 
@@ -109,7 +109,7 @@ export function RatingModal({
               id="rating-review"
               value={review}
               onChange={(e) => setReview(e.target.value)}
-              placeholder="What worked, what could be better…"
+              placeholder="What worked, and what could be better"
               maxLength={500}
               className="mt-2 min-h-[88px] text-sm"
             />

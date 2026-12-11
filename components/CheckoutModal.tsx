@@ -329,7 +329,7 @@ export function CheckoutModal({ course, open, onClose, onComplete, forcePlan, bu
               <p className="mt-4 font-heading text-xl font-bold leading-tight text-heading">Payment received</p>
               <p className="mx-auto mt-1 max-w-xs text-sm text-muted">
                 We&apos;re finalizing your access. If it doesn&apos;t appear in a moment, our team has
-                been notified — your receipt is saved under Account. You won&apos;t be charged twice.
+                been notified. Your receipt is saved under Account. You won&apos;t be charged twice.
               </p>
             </div>
           ) : outcome === "unconfirmed" ? (
@@ -340,7 +340,7 @@ export function CheckoutModal({ course, open, onClose, onComplete, forcePlan, bu
               <p className="mt-4 font-heading text-xl font-bold leading-tight text-heading">Payment being confirmed</p>
               <p className="mx-auto mt-1 max-w-xs text-sm text-muted">
                 Razorpay accepted your payment, but we couldn&apos;t confirm it just yet. Your access
-                and receipt will appear automatically within a few minutes — please don&apos;t pay
+                and receipt will appear automatically within a few minutes. Please don&apos;t pay
                 again. You won&apos;t be charged twice.
               </p>
             </div>
@@ -349,7 +349,7 @@ export function CheckoutModal({ course, open, onClose, onComplete, forcePlan, bu
               <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-green-100 text-green-600">
                 <Check className="h-8 w-8" strokeWidth={3} />
               </div>
-              <p className="mt-4 font-heading text-xl font-bold leading-tight text-heading">Payment successful!</p>
+              <p className="mt-4 font-heading text-xl font-bold leading-tight text-heading">Payment successful</p>
               <p className="mt-1 text-sm text-muted">You now have access. Your receipt is saved under Account.</p>
             </div>
           )
@@ -524,9 +524,9 @@ export function CheckoutModal({ course, open, onClose, onComplete, forcePlan, bu
             <p className="mt-3 text-center text-xs text-faint">
               {RAZORPAY_LIVE
                 ? RAZORPAY_TEST
-                  ? "Test mode — use Razorpay test cards. No real charge is made."
+                  ? "Test mode: use Razorpay test cards. No real charge is made."
                   : "Secure payment processed by Razorpay."
-                : "Demo checkout — no real payment is processed."}
+                : "Demo checkout: no real payment is processed."}
             </p>
           </>
         )}

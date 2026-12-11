@@ -96,7 +96,7 @@ export function IdeaOfTheDay({ idea, tracks, learnerId }: { idea: DailyIdea; tra
                 >
                   {chosen.good ? <Check className="h-[11px] w-[11px]" strokeWidth={3} /> : <Info className="h-[11px] w-[11px]" strokeWidth={3} />}
                 </span>
-                {chosen.feedback || (chosen.good ? "That's the strongest response." : "There is a stronger response — try another.")}
+                {chosen.feedback || (chosen.good ? "That's the strongest response." : "There is a stronger response. Try another.")}
               </p>
             ) : (
               <p className="text-xs font-medium text-muted">Pick one to see a response.</p>

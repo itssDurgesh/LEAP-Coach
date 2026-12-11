@@ -63,7 +63,7 @@ function TeamAdmin() {
 
       {sorted.length === 0 && (
         <Card padded>
-          <p className="text-sm text-muted">No team members yet. Add the founder, mentors, research associates, or interns — they appear on the public Team page.</p>
+          <p className="text-sm text-muted">No team members yet. Add the founder, mentors, research associates, or interns. They appear on the public Team page.</p>
         </Card>
       )}
 
@@ -213,7 +213,7 @@ function MemberForm({
         <Textarea value={form.bio} onChange={(e) => set({ bio: e.target.value })} className="min-h-[120px]" placeholder="A short, warm bio…" />
       </Field>
 
-      <Field label="Vision (optional)" hint="Shown as a highlighted callout — great for the founder.">
+      <Field label="Vision (optional)" hint="Shown as a highlighted callout, useful for the founder">
         <Textarea value={form.vision ?? ""} onChange={(e) => set({ vision: e.target.value })} className="min-h-[64px]" />
       </Field>
 

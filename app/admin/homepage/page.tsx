@@ -70,7 +70,7 @@ function SiteContentForm({
     const clean = (l: string[]) => l.map((x) => x.trim()).filter(Boolean);
     const res = await onSave({ ...form, professorHighlights: clean(form.professorHighlights), professorQuotes: clean(form.professorQuotes) });
     if (!res.ok) {
-      setError(res.error ?? "Couldn't save — please try again.");
+      setError(res.error ?? "Couldn't save. Please try again.");
       return;
     }
     // Saved content is now the source of truth → allow resync again, and the full

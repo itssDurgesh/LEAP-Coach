@@ -145,7 +145,7 @@ export async function POST(req: NextRequest) {
       return {
         questionId: q.id,
         correct: solved,
-        explanation: solved ? `Correct — ${q.explanation}` : `Not quite. ${q.explanation} (Correct answer: "${q.correctAnswer}")`,
+        explanation: solved ? `Correct. ${q.explanation}` : `Not quite. ${q.explanation} (Correct answer: "${q.correctAnswer}")`,
         attempts: st.tries,
         solved,
         answer: q.correctAnswer,

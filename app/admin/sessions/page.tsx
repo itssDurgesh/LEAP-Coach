@@ -72,7 +72,7 @@ function SessionsAdmin() {
       if (data.nothingToSend) {
         showToast(true, `Everyone in the audience (${data.totalEligible}) has already been invited.`);
       } else {
-        const reason = data.failedNow && data.errors?.length ? ` — e.g. ${data.errors[0]}` : "";
+        const reason = data.failedNow && data.errors?.length ? ` (for example: ${data.errors[0]})` : "";
         const remain = data.remaining ? ` · ${data.remaining} still not reached` : "";
         const failed = data.failedNow ? ` · ${data.failedNow} failed${reason}` : "";
         showToast(true, `Invited ${data.deliveredNow} of ${data.totalEligible}${failed}${remain}.`);
@@ -163,7 +163,7 @@ function SessionsAdmin() {
                   <button
                     onClick={() => onBellClick(s)}
                     disabled={sendingId === s.id}
-                    title={done === 0 ? "Email invite to audience" : allDone ? "All invited — re-send to everyone" : `Retry — ${total - done} not yet reached`}
+                    title={done === 0 ? "Email invite to audience" : allDone ? "All invited. Send again to everyone" : `Retry: ${total - done} not reached yet`}
                     className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-surface-2 hover:text-gold-600 disabled:opacity-50"
                   >
                     {sendingId === s.id ? (

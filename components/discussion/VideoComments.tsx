@@ -98,7 +98,7 @@ export function VideoComments({ course, video, hideHeader }: { course: Course; v
               value={text}
               onChange={setText}
               users={mentionUsers}
-              placeholder="Ask a question or share a takeaway… use @ to tag someone"
+              placeholder="Ask a question or share a takeaway. Use @ to tag someone"
               rows={2}
             />
             <div className="mt-2 flex justify-end">
@@ -114,7 +114,7 @@ export function VideoComments({ course, video, hideHeader }: { course: Course; v
       <div className="mt-5 space-y-5">
         {topLevel.length === 0 && (
           <p className="py-6 text-center text-sm text-faint">
-            No comments yet — be the first to start the discussion on this video.
+            No comments yet. Be the first to start the discussion on this video.
           </p>
         )}
         {topLevel.map((c) => (
@@ -275,7 +275,7 @@ const CommentItem = React.memo(function CommentItem({
                 value={replyText}
                 onChange={setReplyText}
                 users={mentionUsers}
-                placeholder="Write a reply… use @ to tag"
+                placeholder="Write a reply. Use @ to tag someone"
                 rows={2}
                 autoFocus
               />

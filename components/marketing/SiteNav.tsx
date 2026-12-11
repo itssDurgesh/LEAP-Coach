@@ -17,7 +17,7 @@ const links = [
   { label: "About", href: "/about" },
   { label: "Team", href: "/team" },
   { label: "Topics", href: "/courses" },
-  { label: "How it Works", href: "/#how" },
+  { label: "How it works", href: "/#how" },
   { label: "Pricing", href: "/pricing" },
 ];
 
@@ -122,7 +122,7 @@ export function SiteNav({ overlay = false, intro }: { overlay?: boolean; intro?:
                     Sign in
                   </Link>
                   <Link href="/signup" className={v2Button("strong", "sm", "group")}>
-                    Start Your Journey
+                    Start your journey
                     <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-0.5" />
                   </Link>
                 </>
@@ -202,7 +202,7 @@ export function SiteNav({ overlay = false, intro }: { overlay?: boolean; intro?:
                 ) : (
                   <>
                     <Link href="/signup" onClick={() => setOpen(false)} className={v2Button("primary", "md", "w-full")}>
-                      Start Your Journey <ArrowRight className="h-4 w-4" />
+                      Start your journey <ArrowRight className="h-4 w-4" />
                     </Link>
                     <Link href="/login" onClick={() => setOpen(false)} className={v2Button("outline", "md", "w-full")}>
                       Sign in

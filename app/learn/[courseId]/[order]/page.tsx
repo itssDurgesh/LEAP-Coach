@@ -588,7 +588,7 @@ function NotesTab({ course, video }: { course: Course; video: Video }) {
         <textarea
           value={noteText}
           onChange={(e) => setNoteText(e.target.value)}
-          placeholder="Jot a private note for this lesson…"
+          placeholder="Jot a private note for this lesson"
           aria-label="New note"
           className="block min-h-[72px] w-full resize-none rounded-2xl bg-surface px-4 py-3 text-sm leading-5 text-heading placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
         />

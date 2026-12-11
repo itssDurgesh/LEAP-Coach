@@ -1088,7 +1088,7 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
         if (!res.ok) return { ok: false, error: data.error || "The change couldn't be saved." };
         return { ok: true };
       } catch {
-        return { ok: false, error: "Network error — the change couldn't be saved." };
+        return { ok: false, error: "Network error. The change couldn't be saved." };
       }
     };
 
@@ -1503,7 +1503,7 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
             questionId: q.id,
             correct,
             explanation: correct
-              ? `Correct — ${q.explanation}`
+              ? `Correct. ${q.explanation}`
               : `Not quite. ${q.explanation} (Correct answer: "${q.correctAnswer}")`,
             // Per-question retry metrics (from the interactive checkpoint) feed the topic rating.
             ...(tries != null ? { attempts: tries, solved: correct } : {}),

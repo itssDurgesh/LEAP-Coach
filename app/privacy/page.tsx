@@ -18,7 +18,7 @@ export default function PrivacyPage() {
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-v2-gold-soft text-v2-gold-text">
             <ShieldCheck className="h-6 w-6" />
           </span>
-          <h1 className="font-heading text-display font-bold leading-tight text-heading">Privacy Policy</h1>
+          <h1 className="font-heading text-display font-bold leading-tight text-heading">Privacy policy</h1>
         </div>
 
         <div className="mt-8 space-y-6 rounded-[24px] bg-card p-7 shadow-v2-card sm:p-10">

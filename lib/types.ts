@@ -20,13 +20,13 @@ export type Permission =
   | "payments";
 
 export const PERMISSIONS: { id: Permission; label: string; hint: string }[] = [
-  { id: "content", label: "Coaching topics", hint: "Create & edit topics, questions & workbooks (publishing needs owner approval)" },
-  { id: "articles", label: "Articles", hint: "Write & publish articles shown to learners" },
+  { id: "content", label: "Coaching topics", hint: "Create and edit topics, questions and workbooks (publishing needs owner approval)" },
+  { id: "articles", label: "Articles", hint: "Write and publish articles shown to learners" },
   { id: "announcements", label: "Announcements", hint: "Post announcements broadcast to all learners" },
   { id: "team", label: "Team", hint: "Manage team members" },
   { id: "homepage", label: "Homepage", hint: "Edit the public homepage" },
-  { id: "sessions", label: "Live sessions", hint: "Schedule & manage sessions" },
-  { id: "payments", label: "Payments & subscriptions", hint: "View payments, revenue & subscriptions; retry failed grants (refunds & pricing stay owner-only)" },
+  { id: "sessions", label: "Live sessions", hint: "Schedule and manage sessions" },
+  { id: "payments", label: "Payments and subscriptions", hint: "View payments, revenue and subscriptions; retry failed grants (refunds and pricing stay owner-only)" },
 ];
 
 type AdminLike = { isAdmin?: boolean; permissions?: Permission[] | null } | null | undefined;

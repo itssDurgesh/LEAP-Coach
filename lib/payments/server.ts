@@ -123,7 +123,7 @@ export async function quotePrice(input: {
         const at = prior.purchased_at as string | null;
         // Undated legacy purchase ⇒ lifetime (mirrors lib/access.ts) ⇒ always active.
         if (!at || Date.parse(at) + days * 86_400_000 >= Date.now()) {
-          return base(input, 0, "You already own this topic — your access is still active.");
+          return base(input, 0, "You already own this topic, and your access is still active.");
         }
       }
     }

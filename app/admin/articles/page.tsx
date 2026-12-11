@@ -16,7 +16,7 @@ export default function AdminArticlesPage() {
   return (
     <AdminShell
       title="Articles"
-      subtitle="Write articles for your learners — published ones appear on their Articles page"
+      subtitle="Write articles for your learners. Published ones appear on their Articles page"
       requires="articles"
     >
       <ArticlesAdmin />
@@ -68,7 +68,7 @@ function ArticlesAdmin() {
       {sorted.length === 0 && (
         <Card padded>
           <p className="text-sm text-muted">
-            No articles yet. Click <span className="font-semibold text-heading">Write article</span> — published
+            No articles yet. Click <span className="font-semibold text-heading">Write article</span>. Published
             articles appear instantly on the learners&apos; Articles page.
           </p>
         </Card>
@@ -232,7 +232,7 @@ function ArticleForm({
         <Textarea value={form.excerpt} onChange={(e) => set({ excerpt: e.target.value })} className="min-h-[56px]" />
       </Field>
 
-      <Field label="Article" hint="Plain text — blank line between paragraphs. Use “Insert image” below to drop a picture at your cursor." required>
+      <Field label="Article" hint="Plain text, with a blank line between paragraphs. Use “Insert image” below to drop a picture at your cursor." required>
         <Textarea
           ref={contentRef}
           value={form.content}

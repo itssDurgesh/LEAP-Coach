@@ -41,7 +41,7 @@ export async function POST(req: Request) {
   const { error } = await sb.from("profiles").update({ email_opt_out: true }).eq("id", userId);
   if (error) {
     logError("unsubscribe", error.message);
-    return apiError(500, "Could not update your preference — please try again.");
+    return apiError(500, "Could not update your preference. Please try again.");
   }
 
   return NextResponse.json({ ok: true });

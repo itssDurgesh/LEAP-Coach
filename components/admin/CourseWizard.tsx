@@ -913,10 +913,10 @@ export function CourseWizard({ initial }: { initial?: Course }) {
           {step === 5 && (
             <div className="mt-5 space-y-5">
               <p className="text-sm text-muted">
-                Add checkpoints wherever you like — choose the session each one unlocks after. Mark the correct option per question.
+                Add checkpoints wherever you like and choose the session each one unlocks after. Mark the correct option per question.
               </p>
               {draft.assignments.length === 0 && (
-                <p className="text-sm text-faint">No checkpoints yet. Add one below — they&rsquo;re optional.</p>
+                <p className="text-sm text-faint">No checkpoints yet. Add one below if you want them.</p>
               )}
               {draft.assignments.map((a, i) => (
                 <AssignmentEditor
@@ -1146,7 +1146,7 @@ function AssignmentEditor({
       />
 
       <div className="mt-3 space-y-4">
-        {questions.length === 0 && <p className="text-xs text-faint">No questions yet — add an MCQ or fill-blank.</p>}
+        {questions.length === 0 && <p className="text-xs text-faint">No questions yet. Add a multiple-choice or fill-in-the-blank question.</p>}
         {questions.map((q, i) => (
           <div key={q.tmpId} className="rounded-xl border border-hair p-3">
             <div className="mb-2 flex items-center justify-between">

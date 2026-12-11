@@ -69,7 +69,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     // Home uses this verbatim; child pages get "%s | LEAP Coach".
-    default: "LEAP Coach — Leadership Coaching by Prof. Vishal Gupta (IIM Ahmedabad)",
+    default: "LEAP Coach: leadership coaching by Prof. Vishal Gupta (IIM Ahmedabad)",
     template: "%s | LEAP Coach",
   },
   description:
@@ -95,7 +95,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "LEAP Coach",
-    title: "LEAP Coach — Leadership Coaching by Prof. Vishal Gupta (IIM Ahmedabad)",
+    title: "LEAP Coach: leadership coaching by Prof. Vishal Gupta (IIM Ahmedabad)",
     description:
       "An AI-enhanced leadership coaching platform built on the work of Prof. Vishal Gupta (IIM Ahmedabad): video lessons, a personal AI tutor, and assessments that teach as well as test.",
     url: siteUrl,
@@ -104,7 +104,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "LEAP Coach — Leadership Coaching by Prof. Vishal Gupta",
+    title: "LEAP Coach: leadership coaching by Prof. Vishal Gupta",
     description:
       "AI-enhanced leadership coaching built on the work of Prof. Vishal Gupta (IIM Ahmedabad).",
     images: ["/og-image.png"],

@@ -497,8 +497,8 @@ function CourseDetail() {
                   `${course.videos.length} video lessons`,
                   `${course.assignments.length} AI-graded checkpoints`,
                   "LEAP AI tutor on every video",
-                  "Class notes, transcripts & resources",
-                  course.price > 0 ? "1 year of access" : "Free — no expiry",
+                  "Class notes, transcripts and resources",
+                  course.price > 0 ? "1 year of access" : "Free, no expiry",
                 ].map((f) => (
                   <li key={f} className="flex items-start gap-2.5">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-lv-orgs-dark" strokeWidth={2.5} /> {f}
@@ -523,7 +523,7 @@ function CourseDetail() {
               <Star className="h-3.5 w-3.5 shrink-0 fill-gold-400 text-gold-600" />
               {course.ratingCount > 0
                 ? `Rated ${course.rating.toFixed(1)} by ${count(course.ratingCount, "learner")}`
-                : "Not rated yet — be the first to review this topic"}
+                : "Not rated yet. Be the first to review this topic"}
             </p>
           </V2Card>
 

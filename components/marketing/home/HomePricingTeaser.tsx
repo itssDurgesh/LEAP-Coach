@@ -31,8 +31,8 @@ export function HomePricingTeaser({ pricing }: { pricing: PricingTiers }) {
       blurb: "Buy a single coaching topic and keep it for a year.",
       features: [
         "One year of access to the topic",
-        "LEAP AI tutor & checkpoints",
-        "Class notes, transcripts & resources",
+        "LEAP AI tutor and checkpoints",
+        "Class notes, transcripts and resources",
       ],
       cta: "Browse topics",
       href: "/courses",
@@ -44,9 +44,9 @@ export function HomePricingTeaser({ pricing }: { pricing: PricingTiers }) {
       unit: "/ category",
       blurb: "Every topic in one category: student, professional, or entrepreneur and CXO.",
       features: [
-        "All current & future topics in it",
+        "All current and future topics in it",
         "LEAP AI tutor on every lesson",
-        "AI-graded checkpoints & feedback",
+        "AI-graded checkpoints and feedback",
         "Upgrade later by paying the difference",
       ],
       cta: "Choose a category",
