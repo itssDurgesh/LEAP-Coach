@@ -13,6 +13,7 @@
 --     with a message naming this update, so nothing is dropped silently.
 --   • Admin → Reviews says this update is needed before reviews can be managed.
 --   • The unread count on Announcements is kept in the browser only.
+--   • The dashboard leaderboard is worked out in the browser (section 7).
 -- ─────────────────────────────────────────────────────────────────────────────
 
 -- ── 1. Topic preview settings ────────────────────────────────────────────────
@@ -140,3 +141,11 @@ begin
     perform public.apply_column_privileges();
   end if;
 end $$;
+
+-- ── 7. One leaderboard function ──────────────────────────────────────────────
+-- The live database also had leaderboard(p_period, p_role, p_limit), added by
+-- hand and used by nothing in the app. With two versions, the app's call
+-- leaderboard(p_role, p_limit) was refused as ambiguous (PGRST203), and the
+-- dashboard fell back to working the leaderboard out in the browser. The app's
+-- version (2026-11-04 migration) stays.
+drop function if exists public.leaderboard(text, text, int);
