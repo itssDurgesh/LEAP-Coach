@@ -29,14 +29,14 @@ const catLabel = (id: string) => ROLES.find((r) => r.id === id)?.label ?? id;
 
 /** Human description of what was bought, for the email body. */
 async function itemLabel(admin: SupabaseClient, input: PaymentEmailInput): Promise<string> {
-  if (input.plan === "all") return "All-Access Pass — every coaching topic, for one year";
+  if (input.plan === "all") return "All-access pass: every coaching topic, for one year";
   if (input.plan === "bundle") {
     const cats = (input.categories ?? []).map(catLabel).join(", ");
     return `Catalog pass (1 year): ${cats || "selected categories"}`;
   }
   if (input.courseId) {
     const { data } = await admin.from("courses").select("title").eq("id", input.courseId).maybeSingle();
-    return data?.title ? `“${data.title}” — one year of access` : "Topic purchase — one year of access";
+    return data?.title ? `“${data.title}”, one year of access` : "Topic purchase, one year of access";
   }
   return "LEAP Coach purchase";
 }
@@ -58,7 +58,7 @@ export async function notifyPaymentGranted(admin: SupabaseClient, input: Payment
     const item = await itemLabel(admin, input);
     const html = wrap(`
       <p>Hi ${buyer.name || "there"},</p>
-      <p>Thanks for your purchase — your payment was received and your access is now active.</p>
+      <p>Thanks for your purchase. Your payment was received and your access is now active.</p>
       <table style="border-collapse:collapse;margin:16px 0">
         <tr><td style="padding:4px 16px 4px 0;color:#6b7280">Item</td><td style="padding:4px 0">${item}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;color:#6b7280">Amount</td><td style="padding:4px 0"><strong>${inr(input.amountInr)}</strong></td></tr>
@@ -66,7 +66,7 @@ export async function notifyPaymentGranted(admin: SupabaseClient, input: Payment
         <tr><td style="padding:4px 16px 4px 0;color:#6b7280">Date</td><td style="padding:4px 0">${new Date().toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" })}</td></tr>
       </table>
       <p>Your access runs for one year from today. You can view this receipt anytime under <strong>Account → Payment receipts</strong>.</p>`);
-    await sendTransactional({ to: buyer.email, subject: `Your LEAP Coach receipt — ${inr(input.amountInr)}`, html });
+    await sendTransactional({ to: buyer.email, subject: `Your LEAP Coach receipt: ${inr(input.amountInr)}`, html });
   } catch (e) {
     console.error("[payments/notify] receipt email failed", e);
   }
@@ -102,9 +102,9 @@ export async function notifyGrantFailed(admin: SupabaseClient, input: PaymentEma
         <tr><td style="padding:4px 16px 4px 0;color:#6b7280">Item</td><td style="padding:4px 0">${item}</td></tr>
         <tr><td style="padding:4px 16px 4px 0;color:#6b7280">Amount</td><td style="padding:4px 0"><strong>${inr(input.amountInr)}</strong></td></tr>
       </table>
-      <p>The buyer was told their payment is safe and access is being finalized — they will not be charged twice.</p>`);
+      <p>The buyer was told their payment is safe and access is being finalized, and they will not be charged twice.</p>`);
     for (const to of recipients) {
-      await sendTransactional({ to, subject: `⚠ Payment needs attention — access not granted (${input.paymentId})`, html });
+      await sendTransactional({ to, subject: `Payment needs attention: access not granted (${input.paymentId})`, html });
     }
   } catch (e) {
     console.error("[payments/notify] grant-failed alert failed", e);

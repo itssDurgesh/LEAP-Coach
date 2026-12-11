@@ -8,7 +8,7 @@ import { formatINR } from "@/lib/utils";
 export function paymentItemLabel(p: Payment, courseTitle?: string): string {
   if (p.plan === "all") return "All-Access Pass";
   if (p.plan === "bundle")
-    return `Category Pass — ${p.categories.length} ${p.categories.length === 1 ? "category" : "categories"}`;
+    return `Category Pass: ${p.categories.length} ${p.categories.length === 1 ? "category" : "categories"}`;
   return courseTitle ? courseTitle : "Coaching topic";
 }
 
@@ -83,7 +83,7 @@ export function Receipt({ payment, courseTitle }: { payment: Payment; courseTitl
       {payment.grantStatus === "grant_failed" && payment.status !== "refunded" && (
         <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-xs text-red-700 dark:bg-red-500/10">
           Your payment was received but access is still being finalized. Our team has been notified and
-          will resolve it shortly — you won&apos;t be charged twice.
+          will resolve it shortly. You won&apos;t be charged twice.
         </p>
       )}
     </div>

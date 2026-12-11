@@ -106,7 +106,7 @@ function checkRate(tier: TierName, key: string): RateResult {
 /** 429 response with a Retry-After header and a safe generic message. */
 function tooManyRequests(result: RateResult, extra?: Record<string, unknown>): NextResponse {
   return NextResponse.json(
-    { error: "Too many requests — please slow down and try again in a moment.", ...extra },
+    { error: "Too many requests. Please wait a moment and try again.", ...extra },
     { status: 429, headers: { "Retry-After": String(result.retryAfterSec) } },
   );
 }

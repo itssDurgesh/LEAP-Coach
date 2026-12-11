@@ -15,6 +15,7 @@ import {
   LeaderboardEntry,
   LeadershipTrack,
   LiveSession,
+  ManualReview,
   Note,
   Payment,
   PostComment,
@@ -25,6 +26,7 @@ import {
   SiteContent,
   Submission,
   TeamMember,
+  TopicReview,
   User,
   Video,
   VideoComment,
@@ -62,7 +64,7 @@ const mapQuestion = (r: Row): Question => ({
 // transcript / notes_file_url: undefined = "not part of this read" (both are fetched
 // on demand), which tells saveCourse to leave the stored value alone.
 const mapVideo = (r: Row): Video => ({ id: r.id, courseId: r.course_id, title: r.title, order: r.order_index, durationSeconds: r.duration_seconds, muxPlaybackId: r.mux_playback_id ?? "", audioUrl: r.audio_url ?? null, audioName: r.audio_name ?? null, transcript: r.transcript === undefined ? undefined : (r.transcript ?? ""), summary: r.summary ?? "", notesPdfName: r.notes_pdf_url || undefined, notesPdfUrl: r.notes_file_url === undefined ? undefined : (r.notes_file_url ?? null), resources: r.resources ?? [] });
-const mapCourseRating = (r: Row): CourseRating => ({ id: r.id, userId: r.user_id, courseId: r.course_id, stars: r.stars, review: r.review ?? null, createdAt: r.created_at, updatedAt: r.updated_at ?? null });
+const mapCourseRating = (r: Row): CourseRating => ({ id: r.id, userId: r.user_id, courseId: r.course_id, stars: r.stars, review: r.review ?? null, createdAt: r.created_at, updatedAt: r.updated_at ?? null, hidden: r.hidden ?? false, featured: r.featured ?? false });
 const mapEnrollment = (r: Row): Enrollment => ({ userId: r.user_id, courseId: r.course_id, enrolledAt: r.enrolled_at, completedAt: r.completed_at });
 const mapProgress = (r: Row): VideoProgress => ({ userId: r.user_id, videoId: r.video_id, courseId: r.course_id, completed: r.completed, watchSeconds: r.watch_seconds, completedAt: r.completed_at, positionSeconds: r.position_seconds ?? null, lastWatchedAt: r.last_watched_at ?? null });
 const mapNote = (r: Row): Note => ({ id: r.id, userId: r.user_id, videoId: r.video_id, text: r.text, createdAt: r.created_at });
@@ -155,6 +157,14 @@ const courseRow = (c: Course): Row => ({
   access_duration_days: c.accessDurationDays ?? null,
   pending_approval: c.pendingApproval ?? false, submitted_by: c.submittedBy ?? null,
   created_at: c.createdAt,
+});
+
+/** The topic preview columns (2026-12-11 migration), written apart from the main row. */
+const previewRow = (c: Course): Row => ({
+  learn_points: (c.learnPoints ?? []).map((p) => p.trim()).filter(Boolean),
+  show_to_visitors: c.showToVisitors ?? true,
+  featured_on_home: c.featuredOnHome ?? false,
+  reviews_mode: c.reviewsMode ?? "all",
 });
 
 export interface LoadedData {
@@ -280,6 +290,10 @@ function mapCourse(c: Row): Course {
     workbookName: c.workbook_name ?? null, workbookUrl: c.workbook_url ?? null,
     accessDurationDays: c.access_duration_days ?? null,
     pendingApproval: c.pending_approval ?? false, submittedBy: c.submitted_by ?? null,
+    learnPoints: Array.isArray(c.learn_points) ? c.learn_points : [],
+    showToVisitors: c.show_to_visitors ?? true,
+    featuredOnHome: c.featured_on_home ?? false,
+    reviewsMode: c.reviews_mode ?? "all",
     createdAt: c.created_at,
     videos: ((c.videos ?? []) as Row[]).map(mapVideo).sort((a, b) => a.order - b.order),
     assignments: ((c.assignments ?? []) as Row[]).map((a) => ({
@@ -315,6 +329,10 @@ export function liveCourseFields(row: Row): Partial<Course> {
   if ("rating_count" in row && row.rating_count != null) out.ratingCount = Number(row.rating_count);
   if ("enrolled_count" in row && row.enrolled_count != null) out.enrolledCount = Number(row.enrolled_count);
   if ("purchase_count" in row && row.purchase_count != null) out.purchaseCount = Number(row.purchase_count);
+  if ("show_to_visitors" in row) out.showToVisitors = row.show_to_visitors ?? true;
+  if ("featured_on_home" in row) out.featuredOnHome = !!row.featured_on_home;
+  if ("reviews_mode" in row && row.reviews_mode) out.reviewsMode = row.reviews_mode;
+  if ("learn_points" in row && Array.isArray(row.learn_points)) out.learnPoints = row.learn_points;
   return out;
 }
 
@@ -687,6 +705,16 @@ export async function saveCourse(sb: SupabaseClient, c: Course) {
     await must("topic", sb.from("courses").upsert(topicRow));
   }
   await must("workbook", sb.from("courses").update({ workbook_url }).eq("id", c.id));
+  // The preview fields arrive with the 2026-12-11 migration. Before it has run they
+  // are refused; the rest of the topic is saved, and only settings the admin changed
+  // from their defaults are reported, so they are never dropped silently.
+  const preview = await sb.from("courses").update(previewRow(c)).eq("id", c.id);
+  if (preview.error) {
+    const changed =
+      (c.learnPoints ?? []).length > 0 || c.showToVisitors === false || c.featuredOnHome || (c.reviewsMode ?? "all") !== "all";
+    if (changed) throw new Error(`preview: ${preview.error.message} (the topic preview needs the 2026-12-11 database update)`);
+    console.error("[supabase] courses: saving without the preview columns", preview.error.message);
+  }
   // Sessions are upserted by id, never deleted and re-inserted: deleting a video row
   // cascades to every learner's progress, private notes and discussion on it, and
   // loses its stored notes file. One row per call, because a bulk upsert fills the
@@ -945,3 +973,73 @@ export async function fetchNotifications(sb: SupabaseClient, userId: string): Pr
   if (error) return null;
   return ((data ?? []) as Row[]).map(mapNotification);
 }
+
+
+// ─────────────────────────── reviews (2026-12-11) ───────────────────────────
+const mapManualReview = (r: Row): ManualReview => ({
+  id: r.id, courseId: r.course_id ?? null, authorName: r.author_name ?? "", authorTitle: r.author_title ?? "",
+  stars: r.stars ?? 5, review: r.review ?? "", featured: r.featured ?? false, hidden: r.hidden ?? false, createdAt: r.created_at,
+});
+const mapTopicReview = (r: Row): TopicReview => ({
+  id: r.id, source: r.source === "manual" ? "manual" : "learner", courseId: r.course_id ?? null, name: r.name ?? "",
+  title: r.title ?? "", stars: Number(r.stars ?? 0), review: r.review ?? "", featured: !!r.featured, createdAt: r.created_at,
+});
+
+/**
+ * Reviews anyone may read: one topic's (null = the featured ones of every topic,
+ * for the home page). topic_reviews() applies the admin's choices (hidden reviews,
+ * the topic's "all / featured / none" setting) and shows learners by first name
+ * and last initial. null when the 2026-12-11 migration has not run.
+ */
+export async function fetchTopicReviews(sb: SupabaseClient, courseId: string | null): Promise<TopicReview[] | null> {
+  const res = await sb.rpc("topic_reviews", { p_course_id: courseId });
+  if (res.error) {
+    if (!missingFunction(res.error)) console.error("[supabase] topic_reviews", res.error.message);
+    return null;
+  }
+  return ((res.data ?? []) as Row[]).map(mapTopicReview);
+}
+
+/** Admin: every learner rating of one topic (with flags) and every hand-added review. */
+export async function fetchAdminReviews(
+  sb: SupabaseClient,
+  courseId: string | null,
+): Promise<{ ratings: CourseRating[]; manual: ManualReview[] | null }> {
+  // courseId null = the general reviews (no topic), which only the home page shows.
+  const manualQ = sb.from("manual_reviews").select("*").order("created_at", { ascending: false });
+  const [ratings, manual] = await Promise.all([
+    courseId
+      ? sb.from("course_ratings").select("*").eq("course_id", courseId).order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] as Row[], error: null }),
+    courseId ? manualQ.eq("course_id", courseId) : manualQ.is("course_id", null),
+  ]);
+  if (ratings.error) console.error("[supabase] course_ratings (admin)", ratings.error.message);
+  if (manual.error) console.error("[supabase] manual_reviews", manual.error.message);
+  return {
+    ratings: ((ratings.data ?? []) as Row[]).map(mapCourseRating),
+    manual: manual.error ? null : ((manual.data ?? []) as Row[]).map(mapManualReview),
+  };
+}
+
+export const setRatingFlags = (sb: SupabaseClient, id: string, flags: { hidden?: boolean; featured?: boolean }) =>
+  sb.from("course_ratings").update(flags).eq("id", id);
+
+export const saveManualReview = (sb: SupabaseClient, r: ManualReview) =>
+  sb.from("manual_reviews").upsert({
+    id: r.id, course_id: r.courseId, author_name: r.authorName, author_title: r.authorTitle, stars: r.stars,
+    review: r.review, featured: r.featured, hidden: r.hidden, created_at: r.createdAt,
+  });
+export const deleteManualReview = (sb: SupabaseClient, id: string) => sb.from("manual_reviews").delete().eq("id", id);
+
+// ─────────────────────────── announcements read state (2026-12-11) ───────────────────────────
+/** When this learner last opened the Announcements page; null = never, or the table is missing. */
+export async function fetchAnnouncementsSeenAt(sb: SupabaseClient, userId: string): Promise<string | null> {
+  const res = await sb.from("announcement_seen").select("seen_at").eq("user_id", userId).maybeSingle();
+  if (res.error) {
+    console.error("[supabase] announcement_seen", res.error.message);
+    return null;
+  }
+  return (res.data?.seen_at as string | undefined) ?? null;
+}
+export const markAnnouncementsSeen = (sb: SupabaseClient, userId: string, seenAt: string) =>
+  sb.from("announcement_seen").upsert({ user_id: userId, seen_at: seenAt });

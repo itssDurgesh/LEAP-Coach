@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowRight, Send, FileText, HelpCircle, Layers } from "lucide-react";
+import { Send, FileText, HelpCircle, Layers } from "lucide-react";
 import { LogoMark } from "@/components/ui/Logo";
 import { Course, Video, ChatMessage } from "@/lib/types";
 import { leapReply, leapWelcome, LeapAction } from "@/lib/mock/leapAI";
@@ -263,9 +263,6 @@ export const LeapChat = React.memo(function LeapChat({
     }
   }
 
-  // Before the first question, the three starters fill the panel instead of leaving it empty.
-  const fresh = messages.length <= 1 && !typing;
-
   return (
     <div className="flex h-full flex-col">
       {showHeader && (
@@ -280,7 +277,7 @@ export const LeapChat = React.memo(function LeapChat({
         </div>
       )}
 
-      <div ref={scrollRef} className="scrollbar-thin flex-1 space-y-3.5 overflow-y-auto px-5 py-2">
+      <div ref={scrollRef} className="scrollbar-thin min-h-0 flex-1 space-y-3.5 overflow-y-auto px-5 py-3">
         {messages.map((m) => (
           <div
             key={m.id}
@@ -296,24 +293,6 @@ export const LeapChat = React.memo(function LeapChat({
             </div>
           </div>
         ))}
-        {fresh && (
-          <div className="space-y-2 pt-1">
-            {quickActions.map((qa) => (
-              <button
-                key={qa.label}
-                type="button"
-                onClick={() => send("", qa.action)}
-                className="group flex w-full items-center gap-3 rounded-2xl border border-v2-line-strong px-3.5 py-3 text-left text-sm font-semibold text-heading transition-colors duration-200 hover:border-heading"
-              >
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-v2-gold-soft text-v2-gold-text">
-                  <qa.icon className="h-4 w-4" />
-                </span>
-                <span className="min-w-0 flex-1">{labelFor(qa.action)}</span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-muted transition-transform duration-200 ease-out-expo group-hover:translate-x-0.5" />
-              </button>
-            ))}
-          </div>
-        )}
         {typing && (
           <div className="flex">
             <div className="rounded-2xl bg-surface px-4 py-3.5">
@@ -323,20 +302,21 @@ export const LeapChat = React.memo(function LeapChat({
         )}
       </div>
 
-      {!fresh && (
-        <div className="flex flex-wrap gap-2 px-5 pt-3">
-          {quickActions.map((qa) => (
-            <button
-              key={qa.label}
-              type="button"
-              onClick={() => send("", qa.action)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-v2-line-strong bg-card px-3 py-1.5 text-xs font-semibold text-heading transition-colors duration-200 hover:border-heading"
-            >
-              <qa.icon className="h-3.5 w-3.5" /> {qa.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* The starters sit in one compact row above the box, so the conversation keeps the space. */}
+      <div className="flex flex-wrap gap-2 border-t border-hair px-5 pt-3">
+        {quickActions.map((qa) => (
+          <button
+            key={qa.label}
+            type="button"
+            onClick={() => send("", qa.action)}
+            disabled={typing}
+            title={labelFor(qa.action)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-v2-line-strong bg-card px-3 py-1.5 text-xs font-semibold text-heading transition-colors duration-200 hover:border-heading disabled:opacity-50"
+          >
+            <qa.icon className="h-3.5 w-3.5" /> {qa.label}
+          </button>
+        ))}
+      </div>
 
       <form
         onSubmit={(e) => {
@@ -349,7 +329,7 @@ export const LeapChat = React.memo(function LeapChat({
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder="Ask about this lesson…"
+            placeholder="Ask about this lesson"
             className="min-w-0 flex-1 bg-transparent py-2.5 text-[15px] text-heading placeholder:text-muted focus:outline-none"
           />
           <button

@@ -12,7 +12,6 @@ import { SiteNav } from "@/components/marketing/SiteNav";
 import { Typewriter } from "@/components/marketing/Typewriter";
 import { LogoMark } from "@/components/ui/Logo";
 import { v2Button } from "@/components/v2/button";
-import { PROFESSOR } from "@/lib/professor";
 import { useApp } from "@/lib/store/AppProvider";
 import { SiteContent } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -222,10 +221,10 @@ export function HomeHero({ initialContent }: { initialContent?: SiteContent | nu
           </motion.p>
           <motion.div {...rise(0.62)} className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Link href="/signup" className={v2Button("primary", "md", "group")}>
-              Start Your Journey <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-1" />
+              {c.heroPrimaryCta} <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-1" />
             </Link>
             <Link href="/courses" className={v2Button("outline")}>
-              Explore Topics
+              {c.heroSecondaryCta}
             </Link>
           </motion.div>
         </div>
@@ -258,8 +257,8 @@ export function HomeHero({ initialContent }: { initialContent?: SiteContent | nu
             <motion.div {...chip(0.75)} className="absolute -left-5 top-6 hidden items-center gap-2.5 rounded-2xl bg-card py-2.5 pl-2.5 pr-4 shadow-v2-lift sm:flex">
               <LogoMark className="h-9 w-9" />
               <span>
-                <span className="block text-[13px] font-semibold leading-5 text-heading">LEAP AI Tutor</span>
-                <span className="block text-xs font-medium text-muted">On every video</span>
+                <span className="block text-[13px] font-semibold leading-5 text-heading">{c.heroBadges[0]?.title}</span>
+                <span className="block text-xs font-medium text-muted">{c.heroBadges[0]?.text}</span>
               </span>
             </motion.div>
             <motion.div {...chip(0.95)} className="absolute -right-4 bottom-24 hidden items-center gap-2.5 rounded-2xl bg-card py-2.5 pl-2.5 pr-4 shadow-v2-lift sm:flex">
@@ -267,8 +266,8 @@ export function HomeHero({ initialContent }: { initialContent?: SiteContent | nu
                 <ClipboardCheck className="h-[18px] w-[18px]" />
               </span>
               <span>
-                <span className="block text-[13px] font-semibold leading-5 text-heading">AI-Graded Assessments</span>
-                <span className="block text-xs font-medium text-muted">Instant feedback</span>
+                <span className="block text-[13px] font-semibold leading-5 text-heading">{c.heroBadges[1]?.title}</span>
+                <span className="block text-xs font-medium text-muted">{c.heroBadges[1]?.text}</span>
               </span>
             </motion.div>
           </motion.div>
@@ -277,7 +276,7 @@ export function HomeHero({ initialContent }: { initialContent?: SiteContent | nu
           {c.heroQuote && (
             <motion.figure {...rise(0.85)} className="mt-6 flex gap-3.5 pl-1">
               <span aria-hidden className="w-[3px] shrink-0 self-stretch rounded-full bg-gold-400" />
-              <blockquote className="text-pretty text-sm italic leading-6 text-v2-body">&ldquo;{c.heroQuote}&rdquo;</blockquote>
+              <blockquote className="text-pretty text-sm leading-6 text-v2-body">&ldquo;{c.heroQuote}&rdquo;</blockquote>
             </motion.figure>
           )}
         </div>
@@ -287,7 +286,7 @@ export function HomeHero({ initialContent }: { initialContent?: SiteContent | nu
       <Container width="wide" className="pb-8">
         <motion.div {...rise(0.75)} className="flex flex-wrap items-end justify-between gap-6">
           <div className="flex flex-wrap gap-x-10 gap-y-4">
-            {PROFESSOR.heroStats.map((s) => (
+            {c.heroStats.map((s) => (
               <Stat key={s.label} value={s.value} label={s.label} show={done} count={play} />
             ))}
           </div>

@@ -58,7 +58,7 @@ async function requestSend(id: string, resendAll: boolean): Promise<SendReport> 
   if (data.nothingToSend) {
     return { ...base, msg: `Everyone in the audience (${data.totalEligible}) has already received this.` };
   }
-  const reason = data.failedNow && data.errors?.length ? ` — e.g. ${data.errors[0]}` : "";
+  const reason = data.failedNow && data.errors?.length ? ` (for example: ${data.errors[0]})` : "";
   const remain = data.remaining ? ` · ${data.remaining} still not reached` : "";
   const failed = data.failedNow ? ` · ${data.failedNow} failed${reason}` : "";
   return { ...base, msg: `Delivered to ${data.deliveredNow} of ${data.totalEligible}${failed}${remain}.` };
@@ -212,7 +212,7 @@ function Announcements() {
                         }
                       }}
                       disabled={sendingId === a.id}
-                      title={done === 0 ? "Email to audience" : allDone ? "All emailed — re-send to everyone" : `Retry — ${total - done} not yet reached`}
+                      title={done === 0 ? "Email to audience" : allDone ? "All emailed. Send again to everyone" : `Retry: ${total - done} not reached yet`}
                       className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-surface-2 hover:text-gold-600 disabled:opacity-50"
                     >
                       {sendingId === a.id ? (

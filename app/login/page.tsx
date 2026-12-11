@@ -85,7 +85,7 @@ export default function LoginPage() {
         <Field
           label="Password"
           htmlFor="password"
-          hint={supabaseMode ? undefined : "Prototype: password isn't checked — any value works."}
+          hint={supabaseMode ? undefined : "Prototype: the password isn't checked, so any value works."}
         >
           <PasswordInput
             id="password"

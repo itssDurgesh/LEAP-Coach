@@ -4,11 +4,15 @@ import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
+import { Container } from "@/components/marketing/Container";
+import { SiteFooter } from "@/components/marketing/SiteFooter";
+import { SiteNav } from "@/components/marketing/SiteNav";
 import { TopicCard } from "@/components/v2/TopicCard";
+import { TopicPreview } from "@/components/v2/TopicPreview";
 import { PageHead, PillSelect, V2Card, v2Button } from "@/components/v2/ui";
 import { levelStyle, shortLevelLabel } from "@/lib/levels";
 import { useApp } from "@/lib/store/AppProvider";
-import { Role, courseCategories, ownsTopic } from "@/lib/types";
+import { ROLES, Role, courseCategories, ownsTopic, type Course } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 type Category = "all" | Role;
@@ -16,15 +20,13 @@ type Duration = "any" | "short" | "medium" | "long";
 
 const categories: { id: Category; label: string }[] = [
   { id: "all", label: "All paths" },
-  { id: "student", label: "Student" },
-  { id: "professional", label: "Professional" },
-  { id: "entrepreneur", label: "Entrepreneur" },
+  ...ROLES.map((r) => ({ id: r.id, label: r.label })),
 ];
 
 const durations: { id: Duration; label: string }[] = [
   { id: "any", label: "Any duration" },
   { id: "short", label: "Under 1.5 hours" },
-  { id: "medium", label: "1.5 – 2 hours" },
+  { id: "medium", label: "1.5 to 2 hours" },
   { id: "long", label: "Over 2 hours" },
 ];
 
@@ -32,35 +34,72 @@ const LEVEL_PILL = "inline-flex items-center gap-2 rounded-full border py-2 text
 const PILL_ON = "border-transparent bg-v2-strong text-v2-on-strong";
 const PILL_OFF = "border-hair bg-card text-heading hover:border-v2-line-strong";
 
+/**
+ * The catalog. Signed-in learners get it inside the app; visitors get a public
+ * version (site menu and footer) listing the topics the admin shows to visitors.
+ * Either way a card opens the topic preview, and `?topic=<slug>` opens one
+ * directly (the link a visitor returns to after signing in to enroll).
+ */
 export default function CoursesPage() {
-  return (
-    <AppShell>
-      {/* useSearchParams needs a Suspense boundary above it. */}
-      <React.Suspense fallback={null}>
-        <CatalogContent />
-      </React.Suspense>
-    </AppShell>
+  const { currentUser, hydrated } = useApp();
+  // useSearchParams needs a Suspense boundary above it.
+  const content = (
+    <React.Suspense fallback={null}>
+      <CatalogContent />
+    </React.Suspense>
   );
+  if (hydrated && !currentUser) {
+    return (
+      <div className="app-v2 min-h-screen bg-surface font-sans text-heading">
+        <SiteNav />
+        <main>
+          <Container width="wide" className="py-10 sm:py-14">
+            {content}
+          </Container>
+        </main>
+        <SiteFooter />
+      </div>
+    );
+  }
+  return <AppShell>{content}</AppShell>;
 }
 
 function CatalogContent() {
-  const { currentUser, courses, tracks, isEnrolled } = useApp();
+  const { currentUser, courses, tracks, isEnrolled, getCourseBySlug } = useApp();
 
   const [search, setSearch] = React.useState("");
-  const [category, setCategory] = React.useState<Category>(currentUser?.role ?? "student");
+  const [category, setCategory] = React.useState<Category>(currentUser?.role ?? "all");
   const [duration, setDuration] = React.useState<Duration>("any");
   // The chosen level lives in the URL (?track=<id>), so the dashboard's level tiles
   // and the browser's back button both land on the right filter.
   const router = useRouter();
-  const track = useSearchParams().get("track");
+  const params = useSearchParams();
+  const track = params.get("track");
   const setTrack = (id: string | null) =>
     router.replace(id ? `/courses?track=${encodeURIComponent(id)}` : "/courses", { scroll: false });
-  if (!currentUser) return null;
+
+  // The open preview: from a card click, or from ?topic=<slug> in the address.
+  const [preview, setPreview] = React.useState<Course | null>(null);
+  const topicSlug = params.get("topic");
+  const linked = topicSlug ? getCourseBySlug(topicSlug) : undefined;
+  React.useEffect(() => {
+    if (!linked?.published) return;
+    // An enrolled learner coming back from sign-in goes into the topic itself.
+    if (currentUser && isEnrolled(linked.id)) router.replace(`/courses/${linked.slug}`);
+    else setPreview(linked);
+    // Once per link; the store re-renders often.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [linked?.id]);
+  const closePreview = () => {
+    setPreview(null);
+    if (topicSlug) router.replace(track ? `/courses?track=${encodeURIComponent(track)}` : "/courses", { scroll: false });
+  };
 
   // An id that is not a known level (stale link) behaves like "All levels".
   const level = tracks.some((t) => t.id === track) ? track : null;
 
-  const published = courses.filter((c) => c.published);
+  // Visitors see only the topics the admin shows to visitors.
+  const published = courses.filter((c) => c.published && (currentUser || c.showToVisitors !== false));
   const filtered = published.filter((c) => {
     if (category !== "all" && !courseCategories(c).includes(category)) return false;
     if (level && !c.tracks.includes(level)) return false;
@@ -77,7 +116,7 @@ function CatalogContent() {
   });
   // Topics the learner does not have yet come first.
   const shown = filtered
-    .map((course) => ({ course, owned: ownsTopic(currentUser, course, isEnrolled(course.id)) }))
+    .map((course) => ({ course, owned: !!currentUser && ownsTopic(currentUser, course, isEnrolled(course.id)) }))
     .sort((a, b) => Number(a.owned) - Number(b.owned));
 
   const total = published.length;
@@ -88,8 +127,8 @@ function CatalogContent() {
         title="Explore coaching topics"
         description={
           filtered.length === total
-            ? `${total} ${total === 1 ? "topic" : "topics"} across ${tracks.length} levels of leading.`
-            : `${filtered.length} of ${total} topics shown.`
+            ? `${total} ${total === 1 ? "topic" : "topics"} across ${tracks.length} levels of leading`
+            : `${filtered.length} of ${total} topics shown`
         }
         actions={
           <label className="flex w-full items-center gap-2.5 rounded-full border border-hair bg-card px-4 py-[11px] transition-colors duration-200 focus-within:border-heading sm:w-[380px]">
@@ -133,7 +172,13 @@ function CatalogContent() {
       {shown.length ? (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {shown.map(({ course, owned }) => (
-            <TopicCard key={course.id} course={course} tracks={tracks} owned={owned} />
+            <TopicCard
+              key={course.id}
+              course={course}
+              tracks={tracks}
+              owned={owned}
+              onPreview={currentUser && isEnrolled(course.id) ? undefined : () => setPreview(course)}
+            />
           ))}
         </div>
       ) : (
@@ -154,6 +199,8 @@ function CatalogContent() {
           </button>
         </V2Card>
       )}
+
+      <TopicPreview course={preview} onClose={closePreview} />
     </div>
   );
 }

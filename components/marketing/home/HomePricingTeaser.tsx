@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useHomeContent } from "@/components/marketing/home/HomeContent";
 import { ArrowRight, Check } from "lucide-react";
 import { Container } from "@/components/marketing/Container";
 import { SectionHead } from "@/components/marketing/SectionHead";
@@ -14,6 +17,7 @@ import { cn, formatINR } from "@/lib/utils";
  * which owns the category picker and the Razorpay modal.
  */
 export function HomePricingTeaser({ pricing }: { pricing: PricingTiers }) {
+  const c = useHomeContent();
   // An all-zero row means prices haven't been set in Admin → Plans & Coupons yet.
   // Advertising "₹0 / category" reads as broken, so the section hides until there
   // are real numbers — same self-hiding pattern as the mentors and books strips.
@@ -27,8 +31,8 @@ export function HomePricingTeaser({ pricing }: { pricing: PricingTiers }) {
       blurb: "Buy a single coaching topic and keep it for a year.",
       features: [
         "One year of access to the topic",
-        "LEAP AI tutor & checkpoints",
-        "Class notes, transcripts & resources",
+        "LEAP AI tutor and checkpoints",
+        "Class notes, transcripts and resources",
       ],
       cta: "Browse topics",
       href: "/courses",
@@ -38,11 +42,11 @@ export function HomePricingTeaser({ pricing }: { pricing: PricingTiers }) {
       name: "Category Pass",
       price: formatINR(bundlePrice(pricing, 1)),
       unit: "/ category",
-      blurb: "Every topic in one category — student, professional, or entrepreneur.",
+      blurb: "Every topic in one category: student, professional, or entrepreneur and CXO.",
       features: [
-        "All current & future topics in it",
+        "All current and future topics in it",
         "LEAP AI tutor on every lesson",
-        "AI-graded checkpoints & feedback",
+        "AI-graded checkpoints and feedback",
         "Upgrade later by paying the difference",
       ],
       cta: "Choose a category",
@@ -70,9 +74,9 @@ export function HomePricingTeaser({ pricing }: { pricing: PricingTiers }) {
       <Container width="wide">
         <Reveal>
           <SectionHead
-            tag="Pricing"
-            title="Pay for what you actually want to learn"
-            text="One topic, one category, or everything. All prices are one-time, for a full year of access."
+            tag={c.pricingTag}
+            title={c.pricingTitle}
+            text={c.pricingText}
           />
         </Reveal>
 

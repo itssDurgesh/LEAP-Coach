@@ -77,7 +77,7 @@ export default function ForgotPasswordPage() {
           ? "Enter your account email and we'll send you a 6-digit code."
           : step === "reset"
             ? `We emailed a 6-digit code to ${email.trim()}.`
-            : "All set!"
+            : "All set"
       }
     >
       {error && (

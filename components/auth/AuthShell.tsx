@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ProfessorQuote } from "@/components/marketing/ProfessorQuote";
 import { ArrowLeft, Check } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { Badge } from "@/components/ui/Badge";
@@ -7,8 +8,8 @@ import { Tag } from "@/components/marketing/SectionHead";
 import { cn } from "@/lib/utils";
 
 const adminBenefits = [
-  "Real-time analytics & cohort telemetry",
-  "Curate coaching topics, videos & assessments",
+  "Real-time analytics and cohort telemetry",
+  "Curate coaching topics, videos and assessments",
   "Manage learners and community",
 ];
 
@@ -64,8 +65,8 @@ export function AuthShell({ eyebrow, title, subtitle, theme = "default", childre
         </div>
 
         <div className="relative rounded-[24px] bg-white/[0.07] p-6">
-          <p className="text-pretty italic leading-6 text-white">
-            &ldquo;The work of a leader is to lead from values — not from fear of judgement.&rdquo;
+          <p className="text-pretty leading-6 text-white">
+            <ProfessorQuote />
           </p>
           <div className="mt-4 flex items-center gap-3">
             <ProfessorPhoto className="h-10 w-10" rounded="rounded-full" position="top" />

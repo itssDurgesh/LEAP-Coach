@@ -10,7 +10,7 @@ import { Input, Textarea, Select, Field } from "@/components/ui/Field";
 import { Receipt, paymentItemLabel } from "@/components/payments/Receipt";
 import { PageHead, V2Card, V2_AVATAR, v2Button } from "@/components/v2/ui";
 import { useApp } from "@/lib/store/AppProvider";
-import { Gender, User, tierForCredits } from "@/lib/types";
+import { Gender, User, tierForCredits, roleLabel } from "@/lib/types";
 import { cn, formatINR } from "@/lib/utils";
 import { isUsernameAvailable, normalizeUsername } from "@/lib/username";
 import { uploadMedia } from "@/lib/supabase/storage";
@@ -133,7 +133,7 @@ function Account() {
                 <p className={HEADING}>{form.name || "Your name"}</p>
                 <p className="mt-1 truncate text-[13px] font-medium text-muted">{u.email}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <span className={cn(CHIP, "bg-surface capitalize text-v2-body")}>{u.role}</span>
+                  <span className={cn(CHIP, "bg-surface text-v2-body")}>{roleLabel(u.role)}</span>
                   <span className={cn(CHIP, "bg-v2-gold-soft text-v2-gold-text")}>
                     <Trophy className="h-3.5 w-3.5" /> {tier.label} tier
                   </span>
@@ -166,7 +166,7 @@ function Account() {
                 hint={
                   usernameLocked
                     ? "Your permanent @handle, used to tag you in discussions. It can't be changed."
-                    : "Your unique @handle, used to tag you in the discussion board. Choose carefully — it can't be changed later."
+                    : "Your unique @handle, used to tag you in the discussion board. Choose carefully, because it can't be changed later."
                 }
                 error={unameError || undefined}
               >
@@ -192,7 +192,7 @@ function Account() {
                   value={form.bio}
                   onChange={(e) => set({ bio: e.target.value })}
                   className={cn(FIELD, "min-h-[88px]")}
-                  placeholder="A few lines about yourself…"
+                  placeholder="A few lines about yourself"
                 />
               </Field>
 
@@ -380,7 +380,7 @@ function TelegramConnect() {
         <p className="text-xs font-medium text-muted">Telegram linking becomes available once you&apos;re signed in and the app is connected to its database.</p>
       )}
       {pending && !linked && (
-        <p className="text-sm text-v2-body">Opened Telegram — press <b>Start</b> in the chat to finish linking…</p>
+        <p className="text-sm text-v2-body">Telegram is open. Press <b>Start</b> in the chat to finish linking.</p>
       )}
       {error && <p className="text-sm font-medium text-lv-people-dark">{error}</p>}
 

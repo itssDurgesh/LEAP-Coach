@@ -15,7 +15,7 @@ const CATEGORY_LABELS: Record<Coupon["category"], string> = {
   all: "All categories",
   student: "Student",
   professional: "Professional",
-  entrepreneur: "Entrepreneur",
+  entrepreneur: "Entrepreneur / CXO",
 };
 
 export default function CouponsPage() {
@@ -69,8 +69,8 @@ function PricingEditor() {
         <IndianRupee className="h-5 w-5 text-gold-600" /> Plan prices (category bundles)
       </h2>
       <p className="mt-1 text-sm text-muted">
-        Bundle price is by the number of categories a learner picks. <strong>Upgrades are charged as the difference</strong>{" "}
-        — e.g. a learner on 1 category (₹{form.cat1.toLocaleString("en-IN")}) who upgrades to all 3 pays only{" "}
+        Bundle price is by the number of categories a learner picks. <strong>Upgrades are charged as the difference</strong>.{" "}
+        For example, a learner on 1 category (₹{form.cat1.toLocaleString("en-IN")}) who upgrades to all 3 pays only{" "}
         ₹{Math.max(0, form.cat3 - form.cat1).toLocaleString("en-IN")}. Individual topic prices are set on each topic.
       </p>
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -212,7 +212,7 @@ function Coupons() {
               <option value="all">All categories</option>
               <option value="student">Student</option>
               <option value="professional">Professional</option>
-              <option value="entrepreneur">Entrepreneur</option>
+              <option value="entrepreneur">Entrepreneur / CXO</option>
             </Select>
           </div>
           <div>

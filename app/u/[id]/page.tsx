@@ -10,7 +10,7 @@ import { StampGrid } from "@/components/v2/StampGrid";
 import { LevelChip, V2Card, V2_AVATAR, v2Button } from "@/components/v2/ui";
 import { computeStamps } from "@/lib/stamps";
 import { useApp } from "@/lib/store/AppProvider";
-import { tierForCredits } from "@/lib/types";
+import { tierForCredits, roleLabel } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export default function PublicProfilePage() {
@@ -103,7 +103,7 @@ function Profile() {
             {isAdmin ? (
               <span className={cn(CHIP, "bg-surface text-v2-body")}>Admin</span>
             ) : (
-              user.role && <span className={cn(CHIP, "bg-surface capitalize text-v2-body")}>{user.role}</span>
+              user.role && <span className={cn(CHIP, "bg-surface text-v2-body")}>{roleLabel(user.role)}</span>
             )}
           </div>
           {user.username && <p className="text-[13px] font-semibold leading-5 text-v2-gold-text">@{user.username}</p>}

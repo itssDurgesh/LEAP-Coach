@@ -285,7 +285,7 @@ function Player({ course, video }: { course: Course; video: Video }) {
         </Link>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_416px] lg:items-start xl:grid-cols-[minmax(0,1fr)_448px]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_440px] lg:items-start xl:grid-cols-[minmax(0,1fr)_500px]">
         {/* ── Left: player + lesson ── */}
         <div className="min-w-0 space-y-6">
           {/* Real Mux playback when the video has a genuine playback id; the seed
@@ -492,10 +492,11 @@ function Player({ course, video }: { course: Course; video: Video }) {
         {/* ── Right: LEAP AI, private notes and the rest of the topic, in one panel that
             stays in view and uses the full height of the window while the lesson scrolls ── */}
         <aside className="min-w-0 lg:sticky lg:top-[84px]">
-          <V2Card className="flex h-[560px] flex-col overflow-hidden lg:h-[calc(100dvh-176px)] lg:max-h-[860px] lg:min-h-[min(460px,calc(100dvh-100px))]">
-            <div className="shrink-0 space-y-3.5 p-5 pb-3">
+          {/* Full window height below the header (64px header + 20px gap above, 24px below). */}
+          <V2Card className="flex h-[min(720px,88dvh)] flex-col overflow-hidden lg:h-[calc(100dvh-108px)] lg:min-h-[520px]">
+            <div className="shrink-0 space-y-3 px-5 pb-3 pt-4">
               <div className="flex items-center gap-3">
-                <LogoMark className="h-10 w-10" />
+                <LogoMark className="h-9 w-9" />
                 <div className="min-w-0">
                   <p className="font-heading text-lg font-semibold leading-[23px] tracking-[-0.01em] text-heading">LEAP AI</p>
                   <p className="text-xs font-medium text-muted">Answers only from this video</p>
@@ -587,7 +588,7 @@ function NotesTab({ course, video }: { course: Course; video: Video }) {
         <textarea
           value={noteText}
           onChange={(e) => setNoteText(e.target.value)}
-          placeholder="Jot a private note for this lesson…"
+          placeholder="Jot a private note for this lesson"
           aria-label="New note"
           className="block min-h-[72px] w-full resize-none rounded-2xl bg-surface px-4 py-3 text-sm leading-5 text-heading placeholder:text-muted focus:outline-none focus-visible:ring-2 focus-visible:ring-gold-400"
         />

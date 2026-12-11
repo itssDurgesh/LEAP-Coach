@@ -80,11 +80,11 @@ export function UpgradePlanCard() {
           {selected.length === 0 ? (
             <p className="mt-1">
               Upgrades are charged as the <strong>difference</strong> between your current plan and the new
-              one — you never pay again for categories you already own. Pick a category to see the exact math.
+              one. You never pay again for categories you already own. Pick a category to see the exact math.
             </p>
           ) : ownedCount === 0 ? (
             <p className="mt-1">
-              You&rsquo;re buying {targetCount} categor{targetCount > 1 ? "ies" : "y"} — the{" "}
+              You&rsquo;re buying {targetCount} categor{targetCount > 1 ? "ies" : "y"}: the{" "}
               {targetCount}-category bundle price of{" "}
               <strong className="text-heading">{formatINR(targetTierPrice)}</strong>.
             </p>
@@ -106,7 +106,7 @@ export function UpgradePlanCard() {
           )}
           {buyingAll && (
             <p className="mt-1.5 font-medium text-gold-700 dark:text-gold-500">
-              This completes all-access — all 3 categories.
+              This completes all-access: all 3 categories.
             </p>
           )}
         </div>

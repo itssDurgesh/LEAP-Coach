@@ -3,9 +3,9 @@ import { fetchPricing } from "@/lib/payments/pricing";
 import { PricingClient } from "./PricingClient";
 
 export const metadata: Metadata = {
-  title: "Pricing & Plans",
+  title: "Pricing and plans",
   description:
-    "LEAP Coach pricing for students, professionals, and entrepreneurs: pay per coaching topic or unlock full access to Prof. Vishal Gupta's leadership lessons.",
+    "LEAP Coach pricing for students, professionals, and entrepreneurs or CXOs: pay per coaching topic or unlock full access to Prof. Vishal Gupta's leadership lessons.",
   alternates: { canonical: "/pricing" },
 };
 

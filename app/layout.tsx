@@ -69,11 +69,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     // Home uses this verbatim; child pages get "%s | LEAP Coach".
-    default: "LEAP Coach — Leadership Coaching by Prof. Vishal Gupta (IIM Ahmedabad)",
+    default: "LEAP Coach: leadership coaching by Prof. Vishal Gupta (IIM Ahmedabad)",
     template: "%s | LEAP Coach",
   },
   description:
-    "Learn leadership from Prof. Vishal Gupta of IIM Ahmedabad: video lessons, an AI tutor on every lesson, and assessments that give real feedback. Built for students, professionals, and entrepreneurs.",
+    "Learn leadership from Prof. Vishal Gupta of IIM Ahmedabad: video lessons, an AI tutor on every lesson, and assessments that give real feedback. Built for students, professionals, and entrepreneurs or CXOs.",
   applicationName: "LEAP Coach",
   keywords: [
     "LEAP Coach",
@@ -95,7 +95,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "LEAP Coach",
-    title: "LEAP Coach — Leadership Coaching by Prof. Vishal Gupta (IIM Ahmedabad)",
+    title: "LEAP Coach: leadership coaching by Prof. Vishal Gupta (IIM Ahmedabad)",
     description:
       "An AI-enhanced leadership coaching platform built on the work of Prof. Vishal Gupta (IIM Ahmedabad): video lessons, a personal AI tutor, and assessments that teach as well as test.",
     url: siteUrl,
@@ -104,7 +104,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "LEAP Coach — Leadership Coaching by Prof. Vishal Gupta",
+    title: "LEAP Coach: leadership coaching by Prof. Vishal Gupta",
     description:
       "AI-enhanced leadership coaching built on the work of Prof. Vishal Gupta (IIM Ahmedabad).",
     images: ["/og-image.png"],
@@ -145,7 +145,7 @@ const structuredData = {
       url: siteUrl,
       logo: `${siteUrl}/logo.png`,
       description:
-        "AI-enhanced leadership coaching platform built on the teaching of Prof. Vishal Gupta of IIM Ahmedabad, for students, professionals, and entrepreneurs.",
+        "AI-enhanced leadership coaching platform built on the teaching of Prof. Vishal Gupta of IIM Ahmedabad, for students, professionals, and entrepreneurs or CXOs.",
       founder: { "@id": `${siteUrl}/#vishalgupta` },
       sameAs: [
         "https://www.profvishalgupta.com",

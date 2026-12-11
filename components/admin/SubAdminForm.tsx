@@ -31,7 +31,7 @@ export function SubAdminForm({
       </div>
       <p className="text-sm text-muted">
         Pick the areas this sub-admin can manage. They can never delete topics, manage users, change pricing, or publish
-        without your approval — those stay owner-only.
+        without your approval. Those stay with the owner.
       </p>
       <div className="space-y-2">
         {PERMISSIONS.map((p) => {

@@ -19,6 +19,7 @@ import {
   LeaderboardEntry,
   LeadershipTrack,
   LiveSession,
+  ManualReview,
   Note,
   NotificationType,
   Payment,
@@ -31,12 +32,13 @@ import {
   SiteContent,
   Submission,
   TeamMember,
+  TopicReview,
   User,
   Video,
   VideoComment,
   VideoProgress,
 } from "@/lib/types";
-import { DEFAULT_TRACKS, DEFAULT_PRICING, DEFAULT_SITE_CONTENT, DEFAULT_PRIVACY_POLICY, courseCategories, isOwner, hasPermission } from "@/lib/types";
+import { DEFAULT_TRACKS, DEFAULT_PRICING, DEFAULT_SITE_CONTENT, DEFAULT_PRIVACY_POLICY, courseCategories, isOwner, hasPermission, roleLabel } from "@/lib/types";
 import { courseAccessExpiry, isCourseAccessExpired } from "@/lib/access";
 import {
   seedArticles,
@@ -222,6 +224,15 @@ function localLeaderboard(users: User[], role: Role, meId: string | null | undef
   return entries;
 }
 
+/** Admin → Reviews: one topic's learner ratings (with who wrote them) and hand-added reviews. */
+export interface AdminReviews {
+  ratings: (CourseRating & { name: string; title: string })[];
+  manual: ManualReview[] | null; // null = the 2026-12-11 database update has not run
+}
+
+/** Where the local copy of "last opened Announcements" is kept, per user. */
+const annSeenKey = (userId: string) => `leap:announcements-seen:${userId}`;
+
 interface AppState {
   users: User[];
   courses: Course[];
@@ -246,6 +257,7 @@ interface AppState {
   submissions: Submission[];
   notes: Note[];
   courseRatings: CourseRating[];
+  manualReviews: ManualReview[]; // local demo only; the database keeps its own
   coupons: Coupon[];
   payments: Payment[];
   pricing: PricingTiers;
@@ -277,6 +289,7 @@ function seedState(): AppState {
     submissions: seedSubmissions,
     notes: seedNotes,
     courseRatings: [],
+    manualReviews: [],
     coupons: seedCoupons,
     payments: [],
     pricing: DEFAULT_PRICING,
@@ -289,7 +302,7 @@ function emptyState(): AppState {
     users: [], courses: [], tracks: DEFAULT_TRACKS, tips: [], sessions: [], resources: [],
     community: [], comments: [], videoComments: [], notifications: [], teamMembers: [], books: [], articles: [],
     announcements: [], faqs: [], ideas: [], privacyPolicy: DEFAULT_PRIVACY_POLICY,
-    siteContent: DEFAULT_SITE_CONTENT, enrollments: [], progress: [], submissions: [], notes: [], courseRatings: [], coupons: [],
+    siteContent: DEFAULT_SITE_CONTENT, enrollments: [], progress: [], submissions: [], notes: [], courseRatings: [], manualReviews: [], coupons: [],
     payments: [], pricing: DEFAULT_PRICING, currentUserId: null,
   };
 }
@@ -418,6 +431,18 @@ interface AppContextValue extends AppState {
   /** True once every video AND every gated checkpoint in the topic is done. */
   isCourseComplete(courseId: string, userId?: string): boolean;
   submitCourseRating(courseId: string, stars: number, review?: string): void;
+  // reviews shown in the topic preview (courseId) or on the home page (null)
+  loadTopicReviews(courseId: string | null): Promise<TopicReview[]>;
+  // admin — reviews
+  loadAdminReviews(courseId: string | null): Promise<AdminReviews>;
+  setRatingFlags(id: string, flags: { hidden?: boolean; featured?: boolean }): Promise<{ ok: boolean; error?: string }>;
+  saveManualReview(r: ManualReview): Promise<{ ok: boolean; error?: string }>;
+  deleteManualReview(id: string): Promise<{ ok: boolean; error?: string }>;
+  // announcements the learner has not seen yet (menu badge)
+  unreadAnnouncements: number;
+  /** When the learner last opened Announcements (null = never): the page marks newer ones as new. */
+  announcementsSeenAt: string | null;
+  markAnnouncementsSeen(): void;
   /** Pull team portraits into the store — only the pages that render them call this. */
   ensureTeamPhotos(): Promise<void>;
   /** Class-notes file URL for one video, fetched on demand (kept out of loadAll). */
@@ -882,6 +907,32 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
     [state.videoComments],
   );
 
+  // When the signed-in learner last opened the Announcements page. Read from this
+  // browser first (instant), then from the database so the count follows them
+  // across devices; the later of the two wins.
+  const [annSeen, setAnnSeen] = React.useState<{ userId: string; at: string | null } | null>(null);
+  React.useEffect(() => {
+    const userId = state.currentUserId;
+    if (!hydrated || !userId) return;
+    let local: string | null = null;
+    try {
+      local = localStorage.getItem(annSeenKey(userId));
+    } catch {
+      /* private mode */
+    }
+    setAnnSeen({ userId, at: local });
+    const sb = realMode ? getSupabase() : null;
+    if (!sb) return;
+    let active = true;
+    db.fetchAnnouncementsSeenAt(sb, userId).then((remote) => {
+      if (!active || !remote) return;
+      setAnnSeen((cur) => (cur && cur.userId === userId && cur.at && cur.at > remote ? cur : { userId, at: remote }));
+    });
+    return () => {
+      active = false;
+    };
+  }, [hydrated, state.currentUserId]);
+
   const value = React.useMemo<AppContextValue>(() => {
     // The local demo (no Clerk) keeps everything in localStorage. It has no session,
     // so the database would refuse every write anyway; sending them only made a local
@@ -1037,7 +1088,7 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
         if (!res.ok) return { ok: false, error: data.error || "The change couldn't be saved." };
         return { ok: true };
       } catch {
-        return { ok: false, error: "Network error — the change couldn't be saved." };
+        return { ok: false, error: "Network error. The change couldn't be saved." };
       }
     };
 
@@ -1452,7 +1503,7 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
             questionId: q.id,
             correct,
             explanation: correct
-              ? `Correct — ${q.explanation}`
+              ? `Correct. ${q.explanation}`
               : `Not quite. ${q.explanation} (Correct answer: "${q.correctAnswer}")`,
             // Per-question retry metrics (from the interactive checkpoint) feed the topic rating.
             ...(tries != null ? { attempts: tries, solved: correct } : {}),
@@ -1549,6 +1600,109 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
           }),
         }));
         if (sb) fire(db.upsertCourseRating(sb, rating));
+      },
+
+      // ── reviews ──
+      async loadTopicReviews(courseId) {
+        if (sb) return (await db.fetchTopicReviews(sb, courseId)) ?? [];
+        // Local demo: the same rules as topic_reviews() in the 2026-12-11 migration.
+        const visible = (c: Course | undefined, featured: boolean) => {
+          if (courseId === null) return featured && (!c || c.published);
+          if (!c || c.id !== courseId) return false;
+          const mode = c.reviewsMode ?? "all";
+          return mode === "all" || (mode === "featured" && featured);
+        };
+        const learner: TopicReview[] = state.courseRatings
+          .filter((r) => !r.hidden && r.review?.trim() && visible(getCourse(r.courseId), !!r.featured))
+          .map((r) => {
+            const u = userById.get(r.userId);
+            const parts = (u?.name ?? "").trim().split(/\s+/).filter(Boolean);
+            const name = parts.length ? parts[0] + (parts.length > 1 ? ` ${parts[parts.length - 1][0].toUpperCase()}.` : "") : "A learner";
+            return {
+              id: r.id, source: "learner" as const, courseId: r.courseId, name, title: u?.role ? roleLabel(u.role) : "",
+              stars: r.stars, review: r.review!.trim(), featured: !!r.featured, createdAt: r.createdAt,
+            };
+          });
+        const manual: TopicReview[] = state.manualReviews
+          .filter((m) => !m.hidden && m.review.trim() && (courseId === null ? m.featured && (!m.courseId || getCourse(m.courseId)?.published) : visible(m.courseId ? getCourse(m.courseId) : undefined, m.featured)))
+          .map((m) => ({
+            id: m.id, source: "manual" as const, courseId: m.courseId, name: m.authorName, title: m.authorTitle,
+            stars: m.stars, review: m.review.trim(), featured: m.featured, createdAt: m.createdAt,
+          }));
+        return [...learner, ...manual].sort(
+          (a, b) => Number(b.featured) - Number(a.featured) || (a.createdAt < b.createdAt ? 1 : -1),
+        );
+      },
+      async loadAdminReviews(courseId) {
+        const withName = (r: CourseRating) => {
+          const u = userById.get(r.userId);
+          return { ...r, name: u?.name || "Unknown learner", title: u?.role ? roleLabel(u.role) : "" };
+        };
+        if (!sb) {
+          return {
+            ratings: state.courseRatings.filter((r) => r.courseId === courseId).map(withName),
+            manual: state.manualReviews.filter((m) => m.courseId === courseId),
+          };
+        }
+        const res = await db.fetchAdminReviews(sb, courseId);
+        return { ratings: res.ratings.map(withName), manual: res.manual };
+      },
+      async setRatingFlags(id, flags) {
+        if (!hasPermission(currentUser, "content")) return { ok: false, error: "You don't have permission to manage reviews." };
+        setState((s) => ({ ...s, courseRatings: s.courseRatings.map((r) => (r.id === id ? { ...r, ...flags } : r)) }));
+        if (sb) {
+          const { error } = await db.setRatingFlags(sb, id, flags);
+          if (error) return { ok: false, error: error.message };
+        }
+        return { ok: true };
+      },
+      async saveManualReview(r) {
+        if (!hasPermission(currentUser, "content")) return { ok: false, error: "You don't have permission to manage reviews." };
+        if (sb) {
+          const { error } = await db.saveManualReview(sb, r);
+          if (error) return { ok: false, error: error.message };
+        }
+        setState((s) => ({
+          ...s,
+          manualReviews: s.manualReviews.some((m) => m.id === r.id)
+            ? s.manualReviews.map((m) => (m.id === r.id ? r : m))
+            : [r, ...s.manualReviews],
+        }));
+        return { ok: true };
+      },
+      async deleteManualReview(id) {
+        if (!hasPermission(currentUser, "content")) return { ok: false, error: "You don't have permission to manage reviews." };
+        if (sb) {
+          const { error } = await db.deleteManualReview(sb, id);
+          if (error) return { ok: false, error: error.message };
+        }
+        setState((s) => ({ ...s, manualReviews: s.manualReviews.filter((m) => m.id !== id) }));
+        return { ok: true };
+      },
+
+      // ── unread announcements ──
+      unreadAnnouncements: (() => {
+        if (!currentUser || currentUser.isAdmin) return 0;
+        const seen = annSeen && annSeen.userId === currentUser.id ? annSeen.at : null;
+        return state.announcements.filter(
+          (a) =>
+            a.published &&
+            (a.targetRole === "all" || a.targetRole === currentUser.role) &&
+            (!seen || a.createdAt > seen),
+        ).length;
+      })(),
+      announcementsSeenAt: currentUser && annSeen?.userId === currentUser.id ? annSeen.at : null,
+      markAnnouncementsSeen() {
+        if (!currentUser) return;
+        const at = new Date().toISOString();
+        setAnnSeen({ userId: currentUser.id, at });
+        try {
+          localStorage.setItem(annSeenKey(currentUser.id), at);
+        } catch {
+          /* private mode */
+        }
+        // Best effort: without the 2026-12-11 table the browser copy above still works.
+        if (sb) fire(db.markAnnouncementsSeen(sb, currentUser.id, at), true);
       },
       async ensureTeamPhotos() {
         // Idempotent: once any member carries a resolved photo (string or null)
@@ -2368,6 +2522,7 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
     commentsByVideo,
     progressByCourse,
     progressRow,
+    annSeen,
   ]);
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

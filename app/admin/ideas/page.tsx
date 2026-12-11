@@ -23,7 +23,7 @@ import { getSupabase } from "@/lib/supabase/client";
 import * as db from "@/lib/supabase/db";
 import { ideaForDay, indiaDateKey, rotation } from "@/lib/ideas";
 import { useApp } from "@/lib/store/AppProvider";
-import { DailyIdea, IdeaOption, ROLES, Role } from "@/lib/types";
+import { DailyIdea, IdeaOption, ROLES, Role, rolePlural } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 export default function AdminIdeasPage() {
@@ -39,7 +39,7 @@ export default function AdminIdeasPage() {
 }
 
 const newId = () => `idea_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-const AUDIENCES: { id: Role | "all"; label: string }[] = [{ id: "all", label: "All learners" }, ...ROLES.map((r) => ({ id: r.id, label: `${r.label}s` }))];
+const AUDIENCES: { id: Role | "all"; label: string }[] = [{ id: "all", label: "All learners" }, ...ROLES.map((r) => ({ id: r.id, label: rolePlural(r.id) }))];
 const audienceLabel = (id: Role | "all") => AUDIENCES.find((a) => a.id === id)?.label ?? id;
 
 /** "Today", "Tomorrow", then "Thu, 6 Nov" — for a "YYYY-MM-DD" day in India time. */
@@ -124,7 +124,7 @@ function IdeasAdmin() {
                 <th className="px-5 py-3 font-medium">Day</th>
                 {ROLES.map((r) => (
                   <th key={r.id} className="px-5 py-3 font-medium">
-                    {r.label}s
+                    {rolePlural(r.id)}
                   </th>
                 ))}
               </tr>

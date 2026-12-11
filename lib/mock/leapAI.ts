@@ -59,5 +59,5 @@ export function leapReply(course: Course, video: Video, userText: string, action
 }
 
 export function leapWelcome(video: Video): string {
-  return `Hi! I'm your LEAP AI tutor for "${video.title}". I've studied this lesson and can summarize it, quiz you, or explain anything in more depth. Ask me anything about it!`;
+  return `Hi, I'm your LEAP AI tutor for "${video.title}". I answer from this lesson only. I can summarize it, quiz you on it, or explain any part in more depth.`;
 }

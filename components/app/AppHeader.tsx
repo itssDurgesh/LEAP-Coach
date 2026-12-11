@@ -27,7 +27,7 @@ import { PlanBadge } from "@/components/app/PlanBadge";
 import { CreditBadge } from "@/components/app/CreditBadge";
 import { V2_AVATAR } from "@/components/v2/ui";
 import { useApp } from "@/lib/store/AppProvider";
-import { planFor, tierForCredits } from "@/lib/types";
+import { planFor, tierForCredits, roleLabel } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const MENU_CHIP = "rounded-full px-2.5 py-1 text-xs font-semibold leading-[18px]";
@@ -41,8 +41,24 @@ const navLinks = [
   { label: "Sessions", href: "/sessions", icon: Video },
 ];
 
+/** Unread count on the Announcements link, like an unread chat: hidden at zero. */
+function UnreadBadge({ count, className }: { count: number; className?: string }) {
+  if (count <= 0) return null;
+  return (
+    <span
+      className={cn(
+        "inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#E9B93E] px-1 text-[11px] font-semibold leading-none tabular-nums text-navy-800",
+        className,
+      )}
+    >
+      {count > 9 ? "9+" : count}
+      <span className="sr-only"> unread</span>
+    </span>
+  );
+}
+
 export function AppHeader() {
-  const { currentUser, signOut } = useApp();
+  const { currentUser, signOut, unreadAnnouncements } = useApp();
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -67,7 +83,7 @@ export function AppHeader() {
       <header className="sticky top-0 z-40 border-b border-hair bg-card">
         {/* Three columns on wide screens, so the menu sits in the exact centre of the bar
             whatever the widths of the logo and the account controls beside it. */}
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] xl:px-[72px]">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] xl:px-12">
           <div className="flex min-w-0">
             <Logo href="/dashboard" priority plain />
           </div>
@@ -80,7 +96,7 @@ export function AppHeader() {
                   href={l.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors duration-200 xl:px-3.5",
+                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors duration-200 xl:px-3.5",
                     // The current section is a filled pill; the rest fill softly on hover.
                     active
                       ? "bg-v2-strong font-semibold text-v2-on-strong"
@@ -88,6 +104,7 @@ export function AppHeader() {
                   )}
                 >
                   {l.label}
+                  {l.href === "/announcements" && !active && <UnreadBadge count={unreadAnnouncements} />}
                 </Link>
               );
             })}
@@ -116,7 +133,7 @@ export function AppHeader() {
                       <p className="font-heading font-bold text-heading">{currentUser.name}</p>
                       <p className="truncate text-xs text-muted">{currentUser.email}</p>
                       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                        <span className={cn(MENU_CHIP, "bg-surface capitalize text-v2-body")}>{currentUser.role}</span>
+                        <span className={cn(MENU_CHIP, "bg-surface text-v2-body")}>{roleLabel(currentUser.role)}</span>
                         <span className={cn(MENU_CHIP, "bg-v2-gold-soft text-v2-gold-text")}>{tier.label} tier</span>
                       </div>
                     </div>
@@ -229,6 +246,7 @@ export function AppHeader() {
                         <l.icon className="h-4 w-4" />
                       </span>
                       {l.label}
+                      {l.href === "/announcements" && <UnreadBadge count={unreadAnnouncements} className="ml-auto" />}
                     </Link>
                   );
                 })}

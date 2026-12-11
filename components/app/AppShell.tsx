@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { AppHeader } from "@/components/app/AppHeader";
 import { useApp } from "@/lib/store/AppProvider";
+import { takeReturnTo } from "@/lib/return-to";
 
 /**
  * Authenticated learner layout: route guard + header + page container.
@@ -21,6 +22,11 @@ export function AppShell({ children, signedOutTo = "/signup" }: { children: Reac
     if (!currentUser) router.replace(signedOutTo);
     else if (currentUser.isAdmin) router.replace("/admin");
     else if (!currentUser.role) router.replace("/select-role");
+    else {
+      // A visitor who pressed "Enroll" before signing in goes back to that topic.
+      const back = takeReturnTo();
+      if (back) router.replace(back);
+    }
   }, [hydrated, currentUser, router, signedOutTo]);
 
   // `app-v2` scopes the version 2 learner theme (colours and fonts, see globals.css)
@@ -36,7 +42,7 @@ export function AppShell({ children, signedOutTo = "/signup" }: { children: Reac
   return (
     <div className="app-v2 min-h-screen bg-surface font-sans text-heading">
       <AppHeader />
-      <main className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 xl:px-[72px]">{children}</main>
+      <main className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 xl:px-12">{children}</main>
     </div>
   );
 }

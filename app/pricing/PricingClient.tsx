@@ -60,8 +60,8 @@ export function PricingClient({ initialPricing }: { initialPricing: PricingTiers
 
   const perCourseIncludes = [
     "One year of access to the topic",
-    "LEAP AI tutor & checkpoints",
-    "Class notes, transcripts & resources",
+    "LEAP AI tutor and checkpoints",
+    "Class notes, transcripts and resources",
     "Certificate-ready progress tracking",
   ];
 

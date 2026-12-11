@@ -21,7 +21,7 @@ import { Button, buttonClasses } from "@/components/ui/Button";
 import { Input, Select } from "@/components/ui/Field";
 import { CourseThumb } from "@/components/CourseThumb";
 import { useApp } from "@/lib/store/AppProvider";
-import { DailyTip, Role, isOwner } from "@/lib/types";
+import { DailyTip, Role, isOwner, roleLabel } from "@/lib/types";
 import { formatINR } from "@/lib/utils";
 
 export default function ContentStudioPage() {
@@ -214,7 +214,7 @@ function Studio() {
                 <option value="all">All roles</option>
                 <option value="student">Student</option>
                 <option value="professional">Professional</option>
-                <option value="entrepreneur">Entrepreneur</option>
+                <option value="entrepreneur">Entrepreneur / CXO</option>
               </Select>
               <Button type="submit" size="md">Add</Button>
             </div>
@@ -225,7 +225,7 @@ function Studio() {
                 <div className="flex-1">
                   <p className="text-sm text-heading">&ldquo;{t.text}&rdquo;</p>
                   <p className="mt-0.5 text-xs text-faint">
-                    {t.author} · <span className="capitalize">{t.targetRole}</span>
+                    {t.author} · <span>{t.targetRole === "all" ? "Everyone" : roleLabel(t.targetRole)}</span>
                   </p>
                 </div>
                 <button

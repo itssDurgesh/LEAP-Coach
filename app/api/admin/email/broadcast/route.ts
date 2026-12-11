@@ -66,14 +66,14 @@ function compose(
 
   const title = rec.title.trim();
   const subject = isSession
-    ? `Live session: ${title}${when ? ` — ${when}` : ""}`
+    ? `Live session: ${title}${when ? `, ${when}` : ""}`
     : `${title} · LEAP Coach`;
 
   const render = (unsubscribeUrl: string) =>
     renderBroadcastEmail({
       kicker: isSession ? "Live session" : "Announcement",
       title,
-      body: (rec.body || "").trim() || (isSession ? "Join us live — reserve your spot now." : ""),
+      body: (rec.body || "").trim() || (isSession ? "Join us live. Reserve your spot now." : ""),
       detailLines: isSession
         ? [
             when ? `🗓  ${when}` : "",
@@ -139,7 +139,7 @@ export async function POST(req: Request) {
 
   if (!isEmailConfigured()) {
     return NextResponse.json(
-      { error: "Email isn't configured yet — add RESEND_API_KEY or Gmail credentials to .env.local (see docs/EMAIL.md)." },
+      { error: "Email isn't configured yet. Add RESEND_API_KEY or Gmail credentials to .env.local (see docs/EMAIL.md)." },
       { status: 503 },
     );
   }
@@ -170,7 +170,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: result.failed === 0, sent: result.sent, failed: result.failed, test: true, errors: result.errors });
     } catch (e) {
       logError("email/broadcast:test", e);
-      return NextResponse.json({ error: "Sending failed — check server logs." }, { status: 500 });
+      return NextResponse.json({ error: "Sending failed. Check the server logs." }, { status: 500 });
     }
   }
 
@@ -232,7 +232,7 @@ export async function POST(req: Request) {
     result = await sendBroadcast({ recipients: pending, subject, render });
   } catch (e) {
     logError("email/broadcast", e);
-    return NextResponse.json({ error: "Sending failed — check server logs." }, { status: 500 });
+    return NextResponse.json({ error: "Sending failed. Check the server logs." }, { status: 500 });
   }
 
   // Merge the newly-delivered ids and persist. notified_at marks the FIRST successful send.

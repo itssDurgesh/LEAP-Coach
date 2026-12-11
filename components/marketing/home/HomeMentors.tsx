@@ -37,7 +37,7 @@ export function HomeMentors() {
     <section className="py-16 sm:py-20">
       <Container width="wide">
         <Reveal className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHead tag="Our team" title={c.mentorsHeading} text={c.mentorsSubheading} />
+          <SectionHead tag={c.mentorsTag} title={c.mentorsHeading} text={c.mentorsSubheading} />
           <Link href="/team" className={v2Button("outline", "md", "group")}>
             View full team
             <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-1" />

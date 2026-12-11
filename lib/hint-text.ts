@@ -18,5 +18,5 @@ export function localHint(explanation: string, correctAnswer: string, attempt: n
       : "Re-read the lesson summary and rule out the options that don't fit its main point.";
   }
   if (safe) return `Hint: ${safe}`;
-  return "Think back to the key idea from this lesson — which option best matches it?";
+  return "Think back to the key idea from this lesson. Which option best matches it?";
 }

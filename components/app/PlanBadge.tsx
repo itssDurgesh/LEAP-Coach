@@ -25,12 +25,12 @@ const PLAN_ROWS: { tier: PlanTier; label: string; catalogs: number }[] = [
 function describe(tier: PlanTier, isCurrent: boolean): string {
   if (tier === "free") {
     return isCurrent
-      ? "You're on the free plan — browse the catalog and preview topics."
+      ? "You're on the free plan. Browse the catalog and preview topics."
       : "Browse the catalog and preview topics for free.";
   }
   if (tier === "max") {
     return isCurrent
-      ? "This is our all-access plan, which you are currently on — unlocking all 3 catalogs."
+      ? "This is our all-access plan, which you are on. It unlocks all 3 catalogs."
       : "This is our all-access plan, unlocking all 3 catalogs.";
   }
   const n = tier === "pro" ? "1 catalog" : "2 catalogs";
@@ -109,7 +109,7 @@ function PlanMenu({
       <button
         onClick={() => setOpen((v) => !v)}
         className="inline-flex"
-        title="Your plan — tap for details"
+        title="Your plan. Tap for details"
         aria-haspopup="true"
         aria-expanded={open}
       >

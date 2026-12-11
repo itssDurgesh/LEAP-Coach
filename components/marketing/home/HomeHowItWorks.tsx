@@ -7,38 +7,16 @@ import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
 import { LogoMark } from "@/components/ui/Logo";
 import { LevelChip } from "@/components/v2/ui";
 import { useApp } from "@/lib/store/AppProvider";
+import { useHomeContent } from "@/components/marketing/home/HomeContent";
 import { cn } from "@/lib/utils";
 
 // `icon: null` is the LEAP AI tutor, which always wears the logo.
-const features: { icon: LucideIcon | null; look: string; title: string; body: string; span: string }[] = [
-  {
-    icon: Clapperboard,
-    look: "bg-lv-peers-tint text-lv-peers-dark",
-    title: "High-Quality Video Lessons",
-    body: "Evidence-based lessons recorded by the professor himself, in studio-quality video that streams instantly, anytime.",
-    span: "lg:col-span-7",
-  },
-  {
-    icon: null,
-    look: "",
-    title: "LEAP AI Tutor",
-    body: "A context-aware AI tutor on every video, grounded strictly in that lesson. Ask it to summarize, quiz you, or go deeper.",
-    span: "lg:col-span-5",
-  },
-  {
-    icon: ClipboardCheck,
-    look: "bg-lv-orgs-tint text-lv-orgs-dark",
-    title: "AI-Graded Assessments",
-    body: "Checkpoints every two lessons, with instant personalized feedback on where to improve.",
-    span: "lg:col-span-5",
-  },
-  {
-    icon: Layers,
-    look: "bg-lv-upwards-tint text-lv-upwards-dark",
-    title: "Structured Tracks",
-    body: "Role-specific roadmaps spanning leading self, people, peers, cultures and organizations.",
-    span: "lg:col-span-7",
-  },
+// The four card slots: icon and size are fixed, the words come from Admin → Homepage.
+const slots: { icon: LucideIcon | null; look: string; span: string }[] = [
+  { icon: Clapperboard, look: "bg-lv-peers-tint text-lv-peers-dark", span: "lg:col-span-7" },
+  { icon: null, look: "", span: "lg:col-span-5" },
+  { icon: ClipboardCheck, look: "bg-lv-orgs-tint text-lv-orgs-dark", span: "lg:col-span-5" },
+  { icon: Layers, look: "bg-lv-upwards-tint text-lv-upwards-dark", span: "lg:col-span-7" },
 ];
 
 /**
@@ -47,22 +25,24 @@ const features: { icon: LucideIcon | null; look: string; title: string; body: st
  */
 export function HomeHowItWorks() {
   const { tracks } = useApp();
+  const c = useHomeContent();
+  const features = slots.map((s, i) => ({ ...s, title: c.features[i]?.title ?? "", body: c.features[i]?.text ?? "" }));
 
   return (
     <section className="py-16 sm:py-20">
       <Container width="wide">
         <Reveal>
           <SectionHead
-            tag="What you get"
-            title="More than a video library"
-            text="A system that teaches, tutors, and tests — so what you learn actually holds up under pressure."
+            tag={c.featuresTag}
+            title={c.featuresTitle}
+            text={c.featuresText}
           />
         </Reveal>
 
         <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-12" gap={0.08}>
-          {features.map((f) => (
-            <StaggerItem key={f.title} className={f.span}>
-              <div className={cn(CARD, "h-full p-7 transition-all duration-300 ease-out-expo hover:-translate-y-1 hover:shadow-v2-lift sm:p-8")}>
+          {features.map((f, i) => (
+            <StaggerItem key={i} className={f.span}>
+              <div className={cn(CARD, "h-full p-7 sm:p-8")}>
                 {f.icon ? (
                   <span className={cn("grid h-12 w-12 place-items-center rounded-full", f.look)}>
                     <f.icon className="h-[22px] w-[22px]" strokeWidth={1.9} />

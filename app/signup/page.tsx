@@ -214,7 +214,7 @@ export default function SignupPage() {
           </Field>
           <Field label="Gender" htmlFor="gender">
             <Select id="gender" value={form.gender} onChange={set("gender")}>
-              <option value="">Select…</option>
+              <option value="">Select</option>
               <option value="male">Male</option>
               <option value="female">Female</option>
               <option value="non_binary">Non-binary</option>

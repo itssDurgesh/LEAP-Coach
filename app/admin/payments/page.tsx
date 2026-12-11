@@ -154,7 +154,7 @@ function Dashboard() {
       const r = await res.json();
       if (r.ok) {
         setReconcileMsg(
-          `Checked ${r.scanned} Razorpay payment(s) from the last ${r.windowHours}h — ` +
+          `Checked ${r.scanned} Razorpay payment(s) from the last ${r.windowHours}h: ` +
             `${r.recovered} recovered, ${r.refundsSynced} refund(s) synced` +
             (r.unattributed ? `, ${r.unattributed} unattributed (see Razorpay dashboard)` : "") +
             ".",

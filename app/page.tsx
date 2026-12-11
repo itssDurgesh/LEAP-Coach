@@ -1,14 +1,10 @@
-import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { SiteFooter } from "@/components/marketing/SiteFooter";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { Container } from "@/components/marketing/Container";
-import { SectionHead } from "@/components/marketing/SectionHead";
-import { Reveal } from "@/components/motion/Reveal";
 import { HomeHero } from "@/components/marketing/home/HomeHero";
 import { HomeStory } from "@/components/marketing/home/HomeStory";
 import { HomeHowItWorks } from "@/components/marketing/home/HomeHowItWorks";
-import { FeaturedCourses } from "@/components/marketing/home/FeaturedCourses";
+import { HomeFeatured } from "@/components/marketing/home/FeaturedCourses";
+import { HomeContentProvider } from "@/components/marketing/home/HomeContent";
 import { HomeStats } from "@/components/marketing/home/HomeStats";
 import { HomeMentors } from "@/components/marketing/home/HomeMentors";
 import { HomeProfessor } from "@/components/marketing/home/HomeProfessor";
@@ -17,7 +13,6 @@ import { HomeBooks } from "@/components/marketing/home/HomeBooks";
 import { HomePricingTeaser } from "@/components/marketing/home/HomePricingTeaser";
 import { HomeFaq } from "@/components/marketing/home/HomeFaq";
 import { HomeCta } from "@/components/marketing/home/HomeCta";
-import { v2Button } from "@/components/v2/button";
 import { fetchSiteContentServer } from "@/lib/supabase/server";
 import { fetchPricing } from "@/lib/payments/pricing";
 
@@ -48,6 +43,7 @@ export default async function Home() {
       {/* Momentum scrolling + smoothed #anchor jumps, marketing pages only. */}
       <SmoothScroll />
 
+      <HomeContentProvider initial={initialContent}>
       <main>
         {/* ── Opening, menu bar and hero (words are admin-editable) ── */}
         <HomeHero initialContent={initialContent} />
@@ -58,20 +54,8 @@ export default async function Home() {
         {/* ── What you get ── */}
         <HomeHowItWorks />
 
-        {/* ── Featured programs ── */}
-        <section className="py-16 sm:py-20">
-          <Container width="wide">
-            <Reveal className="flex flex-wrap items-end justify-between gap-6">
-              <SectionHead tag="Featured programs" title="Learn from the best minds" />
-              <Link href="/courses" className={v2Button("outline", "md", "group")}>
-                View all topics
-                <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-1" />
-              </Link>
-            </Reveal>
-
-            <FeaturedCourses />
-          </Container>
-        </section>
+        {/* ── Featured programs (admin picks the topics) ── */}
+        <HomeFeatured />
 
         {/* ── Platform numbers (admin-editable) ── */}
         <HomeStats initialContent={initialContent} />
@@ -82,7 +66,7 @@ export default async function Home() {
         {/* ── Professor spotlight + achievements + pull quote ── */}
         <HomeProfessor />
 
-        {/* ── Testimonials (hidden until real quotes land in lib/testimonials.ts) ── */}
+        {/* ── Featured reviews (hidden until the admin features some) ── */}
         <HomeTestimonials />
 
         {/* ── Books (admin-editable, hidden until books added) ── */}
@@ -97,6 +81,7 @@ export default async function Home() {
         {/* ── Final CTA ── */}
         <HomeCta />
       </main>
+      </HomeContentProvider>
 
       <SiteFooter />
     </div>

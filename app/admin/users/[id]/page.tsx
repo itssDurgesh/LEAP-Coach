@@ -24,7 +24,7 @@ import { Modal } from "@/components/ui/Modal";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { paymentItemLabel } from "@/components/payments/Receipt";
 import { useApp } from "@/lib/store/AppProvider";
-import { tierForCredits, isOwner, planFor, PERMISSIONS, Payment } from "@/lib/types";
+import { tierForCredits, isOwner, planFor, PERMISSIONS, Payment, roleLabel } from "@/lib/types";
 
 export default function UserDetailPage() {
   return (
@@ -130,7 +130,7 @@ function UserDetail() {
             <h1 className="font-heading text-xl font-bold text-heading">{user.name}</h1>
             <p className="text-sm text-faint">{user.email}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
-              {user.role && <Badge variant="navy" className="capitalize">{user.role}</Badge>}
+              {user.role && <Badge variant="navy">{roleLabel(user.role)}</Badge>}
               <Badge variant="gold">{plan.label} plan</Badge>
               <Badge variant={tier.color}>{tier.label} · {user.learningCredits} cr</Badge>
               {user.isAdmin && (
