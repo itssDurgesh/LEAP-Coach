@@ -127,7 +127,7 @@ function CatalogContent() {
         title="Explore coaching topics"
         description={
           filtered.length === total
-            ? `${total} ${total === 1 ? "topic" : "topics"} across ${tracks.length} levels of leading`
+            ? `${total} ${total === 1 ? "topic" : "topics"}${tracks.length ? ` across ${tracks.length} ${tracks.length === 1 ? "level" : "levels"} of leading` : ""}`
             : `${filtered.length} of ${total} topics shown`
         }
         actions={
@@ -146,6 +146,8 @@ function CatalogContent() {
       />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
+        {/* The level filter appears once the admin has set up levels of leading. */}
+        {tracks.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
           <button type="button" aria-pressed={!level} onClick={() => setTrack(null)} className={cn(LEVEL_PILL, "px-3.5", level ? PILL_OFF : PILL_ON)}>
             All levels
@@ -163,6 +165,7 @@ function CatalogContent() {
             </button>
           ))}
         </div>
+        )}
         <div className="flex flex-wrap items-center gap-2">
           <PillSelect label="Duration" value={duration} onChange={setDuration} options={durations} />
           <PillSelect label="Path" value={category} onChange={setCategory} options={categories} />

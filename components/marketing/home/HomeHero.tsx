@@ -54,32 +54,37 @@ function Headline({ title, highlights, show, instant }: { title: string; highlig
   const parts = phrases.length
     ? title.split(new RegExp(`(${phrases.map((h) => h.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g"))
     : [title];
-  let index = 0;
+  // Words in title order, each knowing whether the title has a space before it, so
+  // punctuation right after a gold phrase ("Wisdom, Creating") stays attached to it.
+  const words: { text: string; gold: boolean; spaced: boolean }[] = [];
+  let spaced = false;
+  for (const part of parts) {
+    for (const m of part.matchAll(/(\s+)|(\S+)/g)) {
+      if (m[1]) spaced = true;
+      else {
+        words.push({ text: m[2], gold: phrases.includes(part), spaced: spaced && words.length > 0 });
+        spaced = false;
+      }
+    }
+  }
   return (
     <>
-      {parts.flatMap((part) =>
-        part
-          .split(/\s+/)
-          .filter(Boolean)
-          .map((word) => {
-            const i = index++;
-            return (
-              <React.Fragment key={i}>
-                {/* Each word rises from behind its own baseline. */}
-                <span className="-mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-bottom">
-                  <motion.span
-                    initial={false}
-                    animate={{ y: show ? "0%" : "112%" }}
-                    transition={{ duration: instant ? 0 : 0.75, ease: EASE, delay: show && !instant ? 0.1 + i * 0.055 : 0 }}
-                    className={cn("inline-block", phrases.includes(part) && "text-v2-gold-text")}
-                  >
-                    {word}
-                  </motion.span>
-                </span>{" "}
-              </React.Fragment>
-            );
-          }),
-      )}
+      {words.map((w, i) => (
+        <React.Fragment key={i}>
+          {w.spaced && " "}
+          {/* Each word rises from behind its own baseline. */}
+          <span className="-mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-bottom">
+            <motion.span
+              initial={false}
+              animate={{ y: show ? "0%" : "112%" }}
+              transition={{ duration: instant ? 0 : 0.75, ease: EASE, delay: show && !instant ? 0.1 + i * 0.055 : 0 }}
+              className={cn("inline-block", w.gold && "text-v2-gold-text")}
+            >
+              {w.text}
+            </motion.span>
+          </span>
+        </React.Fragment>
+      ))}
     </>
   );
 }
