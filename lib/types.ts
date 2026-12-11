@@ -44,9 +44,9 @@ export function hasPermission(u: AdminLike, p: Permission): boolean {
 }
 
 export const ROLES: { id: Role; label: string; tagline: string; icon: string }[] = [
-  { id: "student", label: "Student", tagline: "Academic skill-building, exam prep & career readiness", icon: "GraduationCap" },
-  { id: "professional", label: "Professional", tagline: "Leadership, negotiation, strategy & executive skills", icon: "Briefcase" },
-  { id: "entrepreneur", label: "Entrepreneur", tagline: "Business strategy, growth, fundraising & scaling", icon: "Rocket" },
+  { id: "student", label: "Student", tagline: "Academic skill building, exam prep and career readiness", icon: "GraduationCap" },
+  { id: "professional", label: "Professional", tagline: "Leadership, negotiation, strategy and executive skills", icon: "Briefcase" },
+  { id: "entrepreneur", label: "Entrepreneur / CXO", tagline: "Business strategy, growth, fundraising and scaling", icon: "Rocket" },
 ];
 
 // Admin-extensible leadership tracks (course filter categories)
@@ -296,9 +296,23 @@ export interface Course {
   accessDurationDays?: number | null; // access expires this many days after a learner enrolls; null/0 = lifetime
   pendingApproval?: boolean; // a sub-admin submitted this; awaiting owner approval
   submittedBy?: string | null; // user id of the sub-admin who submitted it
+  // ── Topic preview (the pop-up a visitor sees before enrolling) ──
+  learnPoints?: string[]; // "What you'll learn", one point per line
+  showToVisitors?: boolean; // listed in the public catalog for signed-out visitors (default true)
+  featuredOnHome?: boolean; // shown in the home page carousel; none chosen = automatic pick
+  reviewsMode?: ReviewsMode; // which reviews the preview shows (default "all")
   videos: Video[];
   assignments: Assignment[];
   createdAt: string;
+}
+
+/** Which reviews a topic's preview shows: every visible one, only featured ones, or none. */
+export type ReviewsMode = "all" | "featured" | "hidden";
+
+/** Display name of a learner path, e.g. "Entrepreneur / CXO". */
+export function roleLabel(r: Role | null | undefined): string {
+  if (!r) return "";
+  return ROLES.find((x) => x.id === r)?.label ?? r;
 }
 
 /** All categories a topic belongs to (falls back to its primary category). */
@@ -606,6 +620,34 @@ export interface CourseRating {
   review?: string | null;
   createdAt: string;
   updatedAt?: string | null;
+  hidden?: boolean; // admin hid it from the topic preview
+  featured?: boolean; // admin featured it (shown first, and on the home page)
+}
+
+/** A review the admin typed in by hand, e.g. feedback collected offline. */
+export interface ManualReview {
+  id: string;
+  courseId: string | null; // null = a general review, shown on the home page only
+  authorName: string;
+  authorTitle: string; // e.g. "Product manager, Bengaluru"
+  stars: number; // 1–5
+  review: string;
+  featured: boolean;
+  hidden: boolean;
+  createdAt: string;
+}
+
+/** One review as the public sees it (a learner's rating or an admin-added one). */
+export interface TopicReview {
+  id: string;
+  source: "learner" | "manual";
+  courseId: string | null;
+  name: string;
+  title: string;
+  stars: number;
+  review: string;
+  featured: boolean;
+  createdAt: string;
 }
 
 export interface Faq {
@@ -684,20 +726,74 @@ export interface SiteStat {
   value: string;
   label: string;
 }
+export interface SiteBlurb {
+  title: string;
+  text: string;
+}
+export interface SiteStep {
+  tag: string;
+  title: string;
+  text: string;
+}
+
+/**
+ * Every word on the home page, edited in Admin → Homepage. Stored as one JSON
+ * document (site_content.content), so a new field needs no database change:
+ * the store fills any field an older document lacks from DEFAULT_SITE_CONTENT.
+ */
 export interface SiteContent {
+  // Hero
   heroEyebrow: string; // the L·E·A·P typewriter line
   heroTitle: string;
   heroHighlights: string[]; // phrases inside heroTitle rendered in gold
   heroSubtitle: string;
   heroQuote: string;
+  heroPrimaryCta: string;
+  heroSecondaryCta: string;
+  heroBadges: SiteBlurb[]; // the two small cards beside the hero video
+  heroStats: SiteStat[]; // the numbers under the hero
   professorName: string;
   professorTitle: string;
   stats: SiteStat[]; // the landing stat bar
+  // How it works (scroll story)
+  storySteps: SiteStep[];
+  // What you get
+  featuresTag: string;
+  featuresTitle: string;
+  featuresText: string;
+  features: SiteBlurb[]; // four cards
+  // Featured topics
+  featuredTag: string;
+  featuredTitle: string;
+  featuredCta: string;
+  // Meet your mentor
+  professorTag: string;
+  professorHeading: string;
+  professorRole: string;
+  professorBio: string;
+  professorHighlights: string[];
+  professorQuotes: string[]; // the pull quotes, shown one at a time
+  professorLinks: { linkedin: string; youtube: string; instagram: string };
   professorStats: SiteStat[]; // the achievement grid in the "Meet your mentor" section
+  // Other sections
+  mentorsTag: string;
   mentorsHeading: string;
   mentorsSubheading: string;
+  testimonialsTag: string;
+  testimonialsTitle: string;
+  booksTag: string;
   booksHeading: string;
   booksSubheading: string;
+  pricingTag: string;
+  pricingTitle: string;
+  pricingText: string;
+  faqTag: string;
+  faqTitle: string;
+  ctaTitle: string;
+  ctaHighlight: string; // phrase inside ctaTitle rendered in gold
+  ctaText: string;
+  ctaPrimary: string;
+  ctaSecondary: string;
 }
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
@@ -705,16 +801,86 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   heroTitle: "Scaling Human Wisdom through High Performance Stars",
   heroHighlights: ["Human Wisdom", "High Performance Stars"],
   heroSubtitle:
-    "High-quality, evidence-based coaching for students, professionals, and entrepreneurs: structured topics, a personal AI tutor on every video, and assessments that teach as well as test.",
+    "Evidence-based coaching for students, professionals and entrepreneurs or CXOs: structured topics, a personal AI tutor on every video, and assessments that teach as well as test.",
   heroQuote: "Lead from your values, not from fear of judgement.",
+  heroPrimaryCta: "Start your journey",
+  heroSecondaryCta: "Explore topics",
+  heroBadges: [
+    { title: "LEAP AI tutor", text: "On every video" },
+    { title: "AI-graded assessments", text: "Instant feedback" },
+  ],
+  heroStats: [
+    { value: "300K+", label: "Professionals trained" },
+    { value: "250K+", label: "Coursera learners" },
+    { value: "4", label: "Books authored" },
+    { value: "67", label: "Research papers" },
+  ],
   professorName: "Prof. Vishal Gupta",
   professorTitle: "Professor, IIM Ahmedabad",
   stats: [
-    { value: "6+", label: "Expert Mentors" },
-    { value: "40+", label: "Coaching Topics" },
-    { value: "3", label: "Learning Paths" },
-    { value: "AI", label: "Enhanced Learning" },
+    { value: "6+", label: "Expert mentors" },
+    { value: "40+", label: "Coaching topics" },
+    { value: "3", label: "Learning paths" },
+    { value: "AI", label: "Enhanced learning" },
   ],
+  storySteps: [
+    {
+      tag: "Learn with AI",
+      title: "Learn with AI",
+      text: "Watch the professor's video lessons with a personal AI tutor and class notes beside every video.",
+    },
+    {
+      tag: "Choose your path",
+      title: "Built for who you are right now",
+      text: "Your dashboard, catalog and recommendations follow your path from the moment you join.",
+    },
+    {
+      tag: "Prove it and level up",
+      title: "Prove it and level up",
+      text: "Pass AI-graded checkpoints, earn credits and unlock the next stage.",
+    },
+  ],
+  featuresTag: "What you get",
+  featuresTitle: "More than a video library",
+  featuresText: "A system that teaches, tutors and tests, so what you learn holds up under pressure.",
+  features: [
+    {
+      title: "Video lessons",
+      text: "Evidence-based lessons recorded by the professor himself, in studio-quality video that streams anytime.",
+    },
+    {
+      title: "LEAP AI tutor",
+      text: "An AI tutor on every video that answers only from that lesson. Ask it to summarize, quiz you or go deeper.",
+    },
+    {
+      title: "AI-graded assessments",
+      text: "A checkpoint every two lessons, with instant feedback on where to improve.",
+    },
+    {
+      title: "Structured tracks",
+      text: "Roadmaps for each path, covering leading self, people, peers, cultures and organizations.",
+    },
+  ],
+  featuredTag: "Featured programs",
+  featuredTitle: "Learn from the best minds",
+  featuredCta: "View all topics",
+  professorTag: "Meet your mentor",
+  professorHeading: "Learn directly from Prof. Vishal Gupta",
+  professorRole: "Professor of Organizational Behaviour, IIM Ahmedabad",
+  professorBio:
+    "Prof. Vishal Gupta is a Professor of Organizational Behaviour at IIM Ahmedabad and a recognised authority on leadership, motivation and authentic performance. He holds a PhD from IIM Lucknow, is a past President of the Indian Academy of Management, and has written four books (including \u201cFirst Among Equals: T-R-E-A-T Leadership for L-E-A-P\u201d) and 67 research papers cited over 3,500 times. His High-Performance Leadership specialisation on Coursera has reached more than 250,000 learners, and he has trained over 300,000 professionals across 35+ organisations.",
+  professorHighlights: [
+    "Past President, Indian Academy of Management",
+    "PhD, IIM Lucknow · B.E. (Hons), BITS Pilani",
+    "Author of \u201cFirst Among Equals\u201d and \u201cDemystifying Leadership\u201d",
+    "25+ media features across 14+ outlets · 2 board positions",
+  ],
+  professorQuotes: ["The work of a leader is to lead from values, not from fear of judgement."],
+  professorLinks: {
+    linkedin: "https://www.profvishalgupta.com",
+    youtube: "https://www.profvishalgupta.com",
+    instagram: "https://www.profvishalgupta.com",
+  },
   professorStats: [
     { value: "67", label: "Research publications" },
     { value: "3,500+", label: "Citations" },
@@ -723,8 +889,22 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
     { value: "300K+", label: "Professionals trained" },
     { value: "35+", label: "Organisations engaged" },
   ],
+  mentorsTag: "Our team",
   mentorsHeading: "Meet the people behind LEAP",
-  mentorsSubheading: "Mentors, researchers, and coaches dedicated to building high-performance stars.",
+  mentorsSubheading: "Mentors, researchers and coaches who help you become a high-performance star.",
+  testimonialsTag: "In their words",
+  testimonialsTitle: "What learners take away",
+  booksTag: "Books",
   booksHeading: "Books by our mentors",
   booksSubheading: "Go deeper with the books that shaped the LEAP philosophy.",
+  pricingTag: "Pricing",
+  pricingTitle: "Pay for what you want to learn",
+  pricingText: "One topic, one category or everything. Every price is one-time, for a full year of access.",
+  faqTag: "Questions",
+  faqTitle: "Before you start",
+  ctaTitle: "Ready to become a high performance star?",
+  ctaHighlight: "high performance star",
+  ctaText: "Join LEAP Coach today and start your first lesson in minutes.",
+  ctaPrimary: "Start your journey",
+  ctaSecondary: "I already have an account",
 };

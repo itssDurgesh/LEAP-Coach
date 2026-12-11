@@ -10,18 +10,46 @@ import { cn, formatDuration, formatINR } from "@/lib/utils";
 
 const TAG = "absolute right-3.5 top-3.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold leading-[18px]";
 
+const CARD =
+  "group flex w-full flex-col overflow-hidden rounded-[24px] bg-card text-left shadow-v2-card transition-shadow duration-200 ease-out-expo hover:shadow-v2-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500";
+
 /**
  * Catalog card for a topic: cover, level, title, length, rating and price.
  * With `owned`, the price and tag are replaced by an "Owned" mark.
+ * With `onPreview`, the card opens the topic preview instead of the topic page
+ * (callers pass it for topics the learner is not enrolled in).
  */
-export function TopicCard({ course: c, tracks, owned }: { course: Course; tracks: LeadershipTrack[]; owned?: boolean }) {
+export function TopicCard({
+  course: c,
+  tracks,
+  owned,
+  onPreview,
+}: {
+  course: Course;
+  tracks: LeadershipTrack[];
+  owned?: boolean;
+  onPreview?: () => void;
+}) {
+  const body = <CardBody course={c} tracks={tracks} owned={owned} />;
+  if (onPreview) {
+    return (
+      <button type="button" onClick={onPreview} aria-haspopup="dialog" className={CARD}>
+        {body}
+      </button>
+    );
+  }
+  return (
+    <Link href={`/courses/${c.slug}`} className={CARD}>
+      {body}
+    </Link>
+  );
+}
+
+function CardBody({ course: c, tracks, owned }: { course: Course; tracks: LeadershipTrack[]; owned?: boolean }) {
   const seconds = c.videos.reduce((sum, v) => sum + v.durationSeconds, 0);
   return (
-    <Link
-      href={`/courses/${c.slug}`}
-      className="group flex flex-col overflow-hidden rounded-[24px] bg-card shadow-v2-card transition-all duration-200 ease-out-expo hover:-translate-y-1 hover:shadow-v2-lift"
-    >
-      <div className="relative">
+    <>
+      <div className="relative w-full">
         <CourseThumb accent={c.accent} category={c.category} title={c.title} src={c.thumbnailUrl} rounded="rounded-none" className="h-[186px] w-full" />
         {owned ? (
           <span className={cn(TAG, "bg-card text-heading")}>
@@ -33,7 +61,7 @@ export function TopicCard({ course: c, tracks, owned }: { course: Course; tracks
           <span className={cn(TAG, "bg-[#E9B93E] text-navy-800")}>New</span>
         ) : null}
       </div>
-      <div className="flex flex-1 flex-col justify-between p-[18px]">
+      <div className="flex w-full flex-1 flex-col justify-between p-5">
         <div className="space-y-2 pb-4">
           <div className="flex flex-wrap items-center gap-2">
             <LevelChip trackId={c.tracks[0]} tracks={tracks} />
@@ -58,6 +86,6 @@ export function TopicCard({ course: c, tracks, owned }: { course: Course; tracks
           <span className={v2Button("outline", "sm")}>{owned ? "Open" : "View topic"}</span>
         </div>
       </div>
-    </Link>
+    </>
   );
 }

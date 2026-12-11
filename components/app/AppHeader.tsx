@@ -27,7 +27,7 @@ import { PlanBadge } from "@/components/app/PlanBadge";
 import { CreditBadge } from "@/components/app/CreditBadge";
 import { V2_AVATAR } from "@/components/v2/ui";
 import { useApp } from "@/lib/store/AppProvider";
-import { planFor, tierForCredits } from "@/lib/types";
+import { planFor, tierForCredits, roleLabel } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 const MENU_CHIP = "rounded-full px-2.5 py-1 text-xs font-semibold leading-[18px]";
@@ -116,7 +116,7 @@ export function AppHeader() {
                       <p className="font-heading font-bold text-heading">{currentUser.name}</p>
                       <p className="truncate text-xs text-muted">{currentUser.email}</p>
                       <div className="mt-2.5 flex flex-wrap items-center gap-2">
-                        <span className={cn(MENU_CHIP, "bg-surface capitalize text-v2-body")}>{currentUser.role}</span>
+                        <span className={cn(MENU_CHIP, "bg-surface text-v2-body")}>{roleLabel(currentUser.role)}</span>
                         <span className={cn(MENU_CHIP, "bg-v2-gold-soft text-v2-gold-text")}>{tier.label} tier</span>
                       </div>
                     </div>

@@ -15,7 +15,7 @@ const CATEGORY_LABELS: Record<Coupon["category"], string> = {
   all: "All categories",
   student: "Student",
   professional: "Professional",
-  entrepreneur: "Entrepreneur",
+  entrepreneur: "Entrepreneur / CXO",
 };
 
 export default function CouponsPage() {
@@ -212,7 +212,7 @@ function Coupons() {
               <option value="all">All categories</option>
               <option value="student">Student</option>
               <option value="professional">Professional</option>
-              <option value="entrepreneur">Entrepreneur</option>
+              <option value="entrepreneur">Entrepreneur / CXO</option>
             </Select>
           </div>
           <div>

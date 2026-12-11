@@ -38,7 +38,7 @@ export function HomePricingTeaser({ pricing }: { pricing: PricingTiers }) {
       name: "Category Pass",
       price: formatINR(bundlePrice(pricing, 1)),
       unit: "/ category",
-      blurb: "Every topic in one category — student, professional, or entrepreneur.",
+      blurb: "Every topic in one category: student, professional, or entrepreneur and CXO.",
       features: [
         "All current & future topics in it",
         "LEAP AI tutor on every lesson",

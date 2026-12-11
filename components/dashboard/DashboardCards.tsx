@@ -11,7 +11,7 @@ import { useApp } from "@/lib/store/AppProvider";
 import { levelStyle, shortLevelLabel } from "@/lib/levels";
 import { computeStamps } from "@/lib/stamps";
 import { creditOutlook, topicComplete } from "@/lib/credits";
-import { CREDIT_TIERS, tierForCredits, courseCategories } from "@/lib/types";
+import { CREDIT_TIERS, tierForCredits, courseCategories, roleLabel } from "@/lib/types";
 import type { Announcement, DailyTip, LeaderboardEntry, LiveSession, Role } from "@/lib/types";
 import { cn, timeAgo } from "@/lib/utils";
 
@@ -255,7 +255,7 @@ function Leaderboard({ role, meId, myCredits }: { role: Role; meId: string; myCr
   return (
     <div className="space-y-3">
       <div className="flex items-center justify-between gap-3">
-        <p className="text-xs font-medium capitalize text-muted">All time · {role} track</p>
+        <p className="text-xs font-medium text-muted">All time · {roleLabel(role)} track</p>
         {total > 0 && (
           <span className="text-xs font-semibold text-muted">
             {total.toLocaleString("en-IN")} learner{total === 1 ? "" : "s"}

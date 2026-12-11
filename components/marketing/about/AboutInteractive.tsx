@@ -30,7 +30,7 @@ const JOURNEYS: { id: Role; label: string; icon: LucideIcon; look: string; ring:
   },
   {
     id: "entrepreneur",
-    label: "Entrepreneurs",
+    label: "Entrepreneurs and CXOs",
     icon: Rocket,
     look: "bg-lv-peers-tint text-lv-peers-dark",
     ring: "ring-lv-peers",
@@ -90,7 +90,7 @@ export function JourneyPicker() {
             <p className="mt-3 text-xs font-semibold uppercase tracking-[0.08em] text-muted">Why it matters</p>
             <p className="mt-1 text-sm leading-6 text-v2-body">{j.gap}</p>
             <Link href="/signup" className="group mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-v2-gold-text">
-              Start as {role.label === "Entrepreneur" ? "an" : "a"} {role.label.toLowerCase()}
+              Start as {role.id === "entrepreneur" ? "an entrepreneur or CXO" : `a ${role.label.toLowerCase()}`}
               <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-1" />
             </Link>
           </motion.div>

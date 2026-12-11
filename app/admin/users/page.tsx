@@ -25,7 +25,7 @@ import { Modal } from "@/components/ui/Modal";
 import { Button } from "@/components/ui/Button";
 import { ProgressBar } from "@/components/ui/ProgressBar";
 import { useApp } from "@/lib/store/AppProvider";
-import { tierForCredits, isOwner, planFor, PERMISSIONS, User } from "@/lib/types";
+import { tierForCredits, isOwner, planFor, PERMISSIONS, User, roleLabel } from "@/lib/types";
 import { searchRanked } from "@/lib/search";
 import { cn } from "@/lib/utils";
 
@@ -241,7 +241,7 @@ function UsersAdmin() {
             <option value="all">All roles</option>
             <option value="student">Student</option>
             <option value="professional">Professional</option>
-            <option value="entrepreneur">Entrepreneur</option>
+            <option value="entrepreneur">Entrepreneur / CXO</option>
           </Select>
           <Select value={status} onChange={(e) => setStatus(e.target.value)} className="sm:w-40">
             <option value="all">All statuses</option>
@@ -281,7 +281,7 @@ function UsersAdmin() {
                         </div>
                       </Link>
                     </td>
-                    <td className="px-5 py-3 capitalize text-muted">{u.role}</td>
+                    <td className="px-5 py-3 text-muted">{u.role ? roleLabel(u.role) : ""}</td>
                     <td className="px-5 py-3">
                       <Badge variant={tier.color}>{u.learningCredits} · {tier.label}</Badge>
                     </td>
@@ -381,7 +381,7 @@ function UserProfile({ user }: { user: User }) {
         <div>
           <p className="font-heading text-lg font-bold text-heading">{user.name}</p>
           <div className="mt-1 flex items-center gap-2">
-            <Badge variant="navy" className="capitalize">{user.role}</Badge>
+            <Badge variant="navy">{roleLabel(user.role)}</Badge>
             <Badge variant={tier.color}>{tier.label} · {user.learningCredits} cr</Badge>
             {user.banned && <Badge variant="warning">Banned</Badge>}
           </div>

@@ -99,8 +99,10 @@ function WorkbookDownload({ url, name }: { url: string; name: string }) {
 }
 
 export default function CourseDetailPage() {
+  // A signed-out visitor sees this topic's preview in the public catalog instead.
+  const { slug } = useParams<{ slug: string }>();
   return (
-    <AppShell>
+    <AppShell signedOutTo={`/courses?topic=${encodeURIComponent(slug)}`}>
       <CourseDetail />
     </AppShell>
   );

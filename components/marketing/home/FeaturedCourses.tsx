@@ -5,19 +5,38 @@ import useEmblaCarousel from "embla-carousel-react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ROUND_BUTTON } from "@/components/marketing/SectionHead";
 import { TopicCard } from "@/components/v2/TopicCard";
+import { TopicPreview } from "@/components/v2/TopicPreview";
 import { useApp } from "@/lib/store/AppProvider";
 import type { Course } from "@/lib/types";
 
-/** Same ordering as before — trending first, then rating — just showing more of it. */
-const pickFeatured = (courses: Course[]): Course[] =>
-  [...courses]
-    .filter((c) => c.published)
+/**
+ * The topics the admin marked "Feature on home page". Until any is marked, the
+ * old automatic pick: trending first, then by rating.
+ */
+const pickFeatured = (courses: Course[]): Course[] => {
+  const live = courses.filter((c) => c.published);
+  const chosen = live.filter((c) => c.featuredOnHome);
+  if (chosen.length) return chosen;
+  return [...live]
+    .filter((c) => c.showToVisitors !== false)
     .sort((a, b) => Number(b.trending) - Number(a.trending) || b.rating - a.rating)
     .slice(0, 9);
+};
 
 export function FeaturedCourses() {
-  const { courses, tracks, hydrated } = useApp();
+  const { courses, tracks, hydrated, currentUser, isEnrolled } = useApp();
   const featured = pickFeatured(courses);
+  const [preview, setPreview] = React.useState<Course | null>(null);
+  // Enrolled learners go straight into the topic; everyone else sees the preview first.
+  const card = (c: Course) => (
+    <TopicCard
+      key={c.id}
+      course={c}
+      tracks={tracks}
+      onPreview={currentUser && isEnrolled(c.id) ? undefined : () => setPreview(c)}
+    />
+  );
+  const dialog = <TopicPreview course={preview} onClose={() => setPreview(null)} />;
 
   const [emblaRef, emblaApi] = useEmblaCarousel({
     align: "start",
@@ -76,9 +95,8 @@ export function FeaturedCourses() {
   if (featured.length < 4) {
     return (
       <div className="mt-10 grid gap-6 md:grid-cols-3">
-        {featured.map((c) => (
-          <TopicCard key={c.id} course={c} tracks={tracks} />
-        ))}
+        {featured.map(card)}
+        {dialog}
       </div>
     );
   }
@@ -92,9 +110,9 @@ export function FeaturedCourses() {
           {featured.map((c) => (
             <div
               key={c.id}
-              className="flex min-w-0 shrink-0 grow-0 basis-[85%] pl-5 sm:basis-[55%] lg:basis-[38%] xl:basis-[31%] [&>a]:w-full"
+              className="flex min-w-0 shrink-0 grow-0 basis-[85%] pl-5 sm:basis-[55%] lg:basis-[38%] xl:basis-[31%]"
             >
-              <TopicCard course={c} tracks={tracks} />
+              {card(c)}
             </div>
           ))}
         </div>
@@ -120,6 +138,7 @@ export function FeaturedCourses() {
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>
+      {dialog}
     </div>
   );
 }

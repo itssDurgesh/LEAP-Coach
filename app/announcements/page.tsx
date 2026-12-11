@@ -6,6 +6,7 @@ import { PageHead, V2Card } from "@/components/v2/ui";
 import { useApp } from "@/lib/store/AppProvider";
 import type { Announcement } from "@/lib/types";
 import { timeAgo } from "@/lib/utils";
+import { roleLabel } from "@/lib/types";
 
 export default function AnnouncementsPage() {
   return (
@@ -22,7 +23,7 @@ const fmtDate = (iso: string) =>
 /** "Students" / "Professionals" tag for an announcement sent to one path only. */
 function Audience({ announcement: a }: { announcement: Announcement }) {
   if (a.targetRole === "all") return null;
-  return <span className={`${CHIP} bg-lv-self-tint capitalize text-lv-self-dark`}>{a.targetRole}s</span>;
+  return <span className={`${CHIP} bg-lv-self-tint text-lv-self-dark`}>{roleLabel(a.targetRole)}</span>;
 }
 
 function Announcements() {

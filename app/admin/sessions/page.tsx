@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
 import { Input, Textarea, Select, Field } from "@/components/ui/Field";
 import { useApp } from "@/lib/store/AppProvider";
-import { LiveSession } from "@/lib/types";
+import { LiveSession, roleLabel } from "@/lib/types";
 
 function toLocalInput(iso: string) {
   const d = new Date(iso);
@@ -140,7 +140,7 @@ function SessionsAdmin() {
                           <Check className="h-3 w-3" /> {done}/{total} invited
                         </Badge>
                       )}
-                      <Badge variant="navy" className="capitalize">{s.targetRole}</Badge>
+                      <Badge variant="navy">{s.targetRole === "all" ? "Everyone" : roleLabel(s.targetRole)}</Badge>
                     </div>
                   </div>
                   <p className="mt-0.5 text-sm text-muted">

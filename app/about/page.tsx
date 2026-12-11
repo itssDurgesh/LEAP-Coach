@@ -30,7 +30,7 @@ const LIFT = "transition-all duration-300 ease-out-expo hover:-translate-y-1 hov
 export const metadata = {
   title: { absolute: "About LEAP Coach — Mission, Team & Prof. Vishal Gupta" },
   description:
-    "LEAP Coach brings the leadership coaching of Prof. Vishal Gupta (IIM Ahmedabad) to students, professionals, and entrepreneurs. Here's who we are and what we teach.",
+    "LEAP Coach brings the leadership coaching of Prof. Vishal Gupta (IIM Ahmedabad) to students, professionals, and entrepreneurs or CXOs. Here's who we are and what we teach.",
   alternates: { canonical: "/about" },
 };
 
@@ -130,7 +130,7 @@ export default function AboutPage() {
           <Reveal delay={0.16}>
             <p className="mx-auto mt-5 max-w-2xl text-lg leading-7 text-v2-body">
               Leadership Excellence and Authentic Performance: a 24/7 AI-powered friend and life coach
-              for students, professionals, and entrepreneurs.
+              for students, professionals, and entrepreneurs or CXOs.
             </p>
           </Reveal>
           <Reveal delay={0.24} className="mt-8 flex flex-wrap justify-center gap-3">
@@ -153,7 +153,7 @@ export default function AboutPage() {
               <p>
                 <span className="font-semibold text-heading">LEAP Coach</span> is envisioned as a{" "}
                 <span className="font-semibold text-heading">24/7 AI-powered friend and life coach</span>{" "}
-                for students, professionals, and entrepreneurs. It helps build leadership excellence and
+                for students, professionals, and entrepreneurs or CXOs. It helps build leadership excellence and
                 authentic performance through coaching and mentoring across the domains that matter most.
               </p>
               <p>
@@ -229,7 +229,7 @@ export default function AboutPage() {
               <h2 className="relative mt-5 font-heading text-2xl font-bold tracking-[-0.015em] text-white sm:text-3xl">Our Vision</h2>
               <p className="relative mt-4 text-lg leading-7 text-v2-on-navy-muted">
                 To provide high-quality, evidence-based behavioural education in a practical and engaging
-                manner to students, professionals, and entrepreneurs.
+                manner to students, professionals, and entrepreneurs or CXOs.
               </p>
             </div>
           </Reveal>

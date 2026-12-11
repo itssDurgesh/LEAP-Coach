@@ -73,7 +73,7 @@ export const metadata: Metadata = {
     template: "%s | LEAP Coach",
   },
   description:
-    "Learn leadership from Prof. Vishal Gupta of IIM Ahmedabad: video lessons, an AI tutor on every lesson, and assessments that give real feedback. Built for students, professionals, and entrepreneurs.",
+    "Learn leadership from Prof. Vishal Gupta of IIM Ahmedabad: video lessons, an AI tutor on every lesson, and assessments that give real feedback. Built for students, professionals, and entrepreneurs or CXOs.",
   applicationName: "LEAP Coach",
   keywords: [
     "LEAP Coach",
@@ -145,7 +145,7 @@ const structuredData = {
       url: siteUrl,
       logo: `${siteUrl}/logo.png`,
       description:
-        "AI-enhanced leadership coaching platform built on the teaching of Prof. Vishal Gupta of IIM Ahmedabad, for students, professionals, and entrepreneurs.",
+        "AI-enhanced leadership coaching platform built on the teaching of Prof. Vishal Gupta of IIM Ahmedabad, for students, professionals, and entrepreneurs or CXOs.",
       founder: { "@id": `${siteUrl}/#vishalgupta` },
       sameAs: [
         "https://www.profvishalgupta.com",

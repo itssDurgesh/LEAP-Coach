@@ -10,7 +10,7 @@ import { Input, Textarea, Select, Field } from "@/components/ui/Field";
 import { Receipt, paymentItemLabel } from "@/components/payments/Receipt";
 import { PageHead, V2Card, V2_AVATAR, v2Button } from "@/components/v2/ui";
 import { useApp } from "@/lib/store/AppProvider";
-import { Gender, User, tierForCredits } from "@/lib/types";
+import { Gender, User, tierForCredits, roleLabel } from "@/lib/types";
 import { cn, formatINR } from "@/lib/utils";
 import { isUsernameAvailable, normalizeUsername } from "@/lib/username";
 import { uploadMedia } from "@/lib/supabase/storage";
@@ -133,7 +133,7 @@ function Account() {
                 <p className={HEADING}>{form.name || "Your name"}</p>
                 <p className="mt-1 truncate text-[13px] font-medium text-muted">{u.email}</p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <span className={cn(CHIP, "bg-surface capitalize text-v2-body")}>{u.role}</span>
+                  <span className={cn(CHIP, "bg-surface text-v2-body")}>{roleLabel(u.role)}</span>
                   <span className={cn(CHIP, "bg-v2-gold-soft text-v2-gold-text")}>
                     <Trophy className="h-3.5 w-3.5" /> {tier.label} tier
                   </span>
