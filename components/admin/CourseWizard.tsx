@@ -26,7 +26,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea, Select, Field } from "@/components/ui/Field";
 import { useApp } from "@/lib/store/AppProvider";
-import { Course, Question, Resource, Role, ROLES, courseCategories, isOwner } from "@/lib/types";
+import { Course, Question, Resource, ReviewsMode, Role, ROLES, courseCategories, isOwner } from "@/lib/types";
 import { cn, formatINR } from "@/lib/utils";
 import { uploadMedia } from "@/lib/supabase/storage";
 import { isClerkConfigured } from "@/lib/clerk/config";
@@ -96,6 +96,11 @@ interface Draft {
   videos: DraftVideo[];
   assignments: DraftAssignment[];
   published: boolean;
+  // Topic preview
+  learnPoints: string; // one point per line
+  showToVisitors: boolean;
+  featuredOnHome: boolean;
+  reviewsMode: ReviewsMode;
 }
 
 const tmp = () => Math.random().toString(36).slice(2, 9);
@@ -164,6 +169,10 @@ function blankDraft(): Draft {
     videos: [newVideo()],
     assignments: [],
     published: false,
+    learnPoints: "",
+    showToVisitors: true,
+    featuredOnHome: false,
+    reviewsMode: "all",
   };
 }
 
@@ -237,6 +246,10 @@ function toDraft(c: Course): Draft {
     workbookUrl: c.workbookUrl ?? null,
     hashtags: [...c.hashtags, "", "", "", ""].slice(0, 4),
     tracks: c.tracks,
+    learnPoints: (c.learnPoints ?? []).join("\n"),
+    showToVisitors: c.showToVisitors ?? true,
+    featuredOnHome: c.featuredOnHome ?? false,
+    reviewsMode: c.reviewsMode ?? "all",
     videos,
     assignments: c.assignments
       .slice()
@@ -337,6 +350,10 @@ function toCourse(d: Draft, existing: Course | undefined, takenSlugs: Set<string
     workbookUrl: d.workbookUrl,
     pendingApproval: existing?.pendingApproval ?? false,
     submittedBy: existing?.submittedBy ?? null,
+    learnPoints: d.learnPoints.split("\n").map((p) => p.trim()).filter(Boolean),
+    showToVisitors: d.showToVisitors,
+    featuredOnHome: d.featuredOnHome,
+    reviewsMode: d.reviewsMode,
     videos,
     assignments,
     createdAt: existing?.createdAt ?? new Date().toISOString(),
@@ -478,11 +495,19 @@ export function CourseWizard({ initial }: { initial?: Course }) {
                 <Input value={draft.title} onChange={(e) => set({ title: e.target.value })} placeholder="The Authentic Leader" />
               </Field>
               <Field label="Description">
-                <Textarea value={draft.description} onChange={(e) => set({ description: e.target.value })} placeholder="What learners will gain…" />
+                <Textarea value={draft.description} onChange={(e) => set({ description: e.target.value })} placeholder="What learners will gain" />
+              </Field>
+              <Field label="What you'll learn" hint="One point per line. Shown as a checklist in the topic preview.">
+                <Textarea
+                  rows={5}
+                  value={draft.learnPoints}
+                  onChange={(e) => set({ learnPoints: e.target.value })}
+                  placeholder={"Plan a week around your energy, not your calendar\nSay no without damaging the relationship"}
+                />
               </Field>
 
               {/* Multi-category */}
-              <Field label="Categories" hint="A topic can belong to more than one path. Pick all that apply.">
+              <Field label="Made for" hint="Shown in the topic preview as who it is for. A topic can belong to more than one path.">
                 <div className="flex flex-wrap gap-2">
                   {ROLES.map((r) => {
                     const on = draft.categories.includes(r.id);
@@ -606,6 +631,42 @@ export function CourseWizard({ initial }: { initial?: Course }) {
                   })}
                 </div>
               </Field>
+
+              {/* Topic preview settings */}
+              <fieldset className="space-y-3 rounded-2xl border border-hair p-4">
+                <legend className="px-1 text-sm font-semibold text-heading">Visibility and reviews</legend>
+                <label className="flex items-start gap-3 text-sm text-heading">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 accent-gold-500"
+                    checked={draft.showToVisitors}
+                    onChange={(e) => set({ showToVisitors: e.target.checked })}
+                  />
+                  <span>
+                    Show to visitors
+                    <span className="block text-xs text-muted">Listed in the public catalog for people who are not signed in.</span>
+                  </span>
+                </label>
+                <label className="flex items-start gap-3 text-sm text-heading">
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 accent-gold-500"
+                    checked={draft.featuredOnHome}
+                    onChange={(e) => set({ featuredOnHome: e.target.checked })}
+                  />
+                  <span>
+                    Feature on the home page
+                    <span className="block text-xs text-muted">Shown in the home page carousel. If no topic is featured, the carousel picks topics by itself.</span>
+                  </span>
+                </label>
+                <Field label="Reviews in the preview" hint="Manage single reviews in Admin → Reviews.">
+                  <Select value={draft.reviewsMode} onChange={(e) => set({ reviewsMode: e.target.value as ReviewsMode })}>
+                    <option value="all">Show all reviews</option>
+                    <option value="featured">Show featured reviews only</option>
+                    <option value="hidden">Hide reviews</option>
+                  </Select>
+                </Field>
+              </fieldset>
             </div>
           )}
 

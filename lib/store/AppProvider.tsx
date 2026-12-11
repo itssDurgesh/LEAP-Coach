@@ -434,7 +434,7 @@ interface AppContextValue extends AppState {
   // reviews shown in the topic preview (courseId) or on the home page (null)
   loadTopicReviews(courseId: string | null): Promise<TopicReview[]>;
   // admin — reviews
-  loadAdminReviews(courseId: string): Promise<AdminReviews>;
+  loadAdminReviews(courseId: string | null): Promise<AdminReviews>;
   setRatingFlags(id: string, flags: { hidden?: boolean; featured?: boolean }): Promise<{ ok: boolean; error?: string }>;
   saveManualReview(r: ManualReview): Promise<{ ok: boolean; error?: string }>;
   deleteManualReview(id: string): Promise<{ ok: boolean; error?: string }>;

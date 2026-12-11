@@ -1003,11 +1003,15 @@ export async function fetchTopicReviews(sb: SupabaseClient, courseId: string | n
 /** Admin: every learner rating of one topic (with flags) and every hand-added review. */
 export async function fetchAdminReviews(
   sb: SupabaseClient,
-  courseId: string,
+  courseId: string | null,
 ): Promise<{ ratings: CourseRating[]; manual: ManualReview[] | null }> {
+  // courseId null = the general reviews (no topic), which only the home page shows.
+  const manualQ = sb.from("manual_reviews").select("*").order("created_at", { ascending: false });
   const [ratings, manual] = await Promise.all([
-    sb.from("course_ratings").select("*").eq("course_id", courseId).order("created_at", { ascending: false }),
-    sb.from("manual_reviews").select("*").eq("course_id", courseId).order("created_at", { ascending: false }),
+    courseId
+      ? sb.from("course_ratings").select("*").eq("course_id", courseId).order("created_at", { ascending: false })
+      : Promise.resolve({ data: [] as Row[], error: null }),
+    courseId ? manualQ.eq("course_id", courseId) : manualQ.is("course_id", null),
   ]);
   if (ratings.error) console.error("[supabase] course_ratings (admin)", ratings.error.message);
   if (manual.error) console.error("[supabase] manual_reviews", manual.error.message);
