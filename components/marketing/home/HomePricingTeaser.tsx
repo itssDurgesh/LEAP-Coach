@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { useHomeContent } from "@/components/marketing/home/HomeContent";
 import { ArrowRight, Check } from "lucide-react";
 import { Container } from "@/components/marketing/Container";
 import { SectionHead } from "@/components/marketing/SectionHead";
@@ -14,6 +17,7 @@ import { cn, formatINR } from "@/lib/utils";
  * which owns the category picker and the Razorpay modal.
  */
 export function HomePricingTeaser({ pricing }: { pricing: PricingTiers }) {
+  const c = useHomeContent();
   // An all-zero row means prices haven't been set in Admin → Plans & Coupons yet.
   // Advertising "₹0 / category" reads as broken, so the section hides until there
   // are real numbers — same self-hiding pattern as the mentors and books strips.
@@ -70,9 +74,9 @@ export function HomePricingTeaser({ pricing }: { pricing: PricingTiers }) {
       <Container width="wide">
         <Reveal>
           <SectionHead
-            tag="Pricing"
-            title="Pay for what you actually want to learn"
-            text="One topic, one category, or everything. All prices are one-time, for a full year of access."
+            tag={c.pricingTag}
+            title={c.pricingTitle}
+            text={c.pricingText}
           />
         </Reveal>
 

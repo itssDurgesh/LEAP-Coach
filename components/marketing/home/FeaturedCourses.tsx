@@ -2,8 +2,13 @@
 
 import * as React from "react";
 import useEmblaCarousel from "embla-carousel-react";
+import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { ROUND_BUTTON } from "@/components/marketing/SectionHead";
+import { Container } from "@/components/marketing/Container";
+import { useHomeContent } from "@/components/marketing/home/HomeContent";
+import { ROUND_BUTTON, SectionHead } from "@/components/marketing/SectionHead";
+import { Reveal } from "@/components/motion/Reveal";
+import { v2Button } from "@/components/v2/button";
 import { TopicCard } from "@/components/v2/TopicCard";
 import { TopicPreview } from "@/components/v2/TopicPreview";
 import { useApp } from "@/lib/store/AppProvider";
@@ -23,7 +28,27 @@ const pickFeatured = (courses: Course[]): Course[] => {
     .slice(0, 9);
 };
 
-export function FeaturedCourses() {
+/** The "Featured programs" section of the home page: heading, link to the catalog, carousel. */
+export function HomeFeatured() {
+  const c = useHomeContent();
+  return (
+    <section className="py-16 sm:py-20">
+      <Container width="wide">
+        <Reveal className="flex flex-wrap items-end justify-between gap-6">
+          <SectionHead tag={c.featuredTag} title={c.featuredTitle} />
+          <Link href="/courses" className={v2Button("outline", "md", "group")}>
+            {c.featuredCta}
+            <ArrowRight className="h-4 w-4 transition-transform duration-200 ease-out-expo group-hover:translate-x-1" />
+          </Link>
+        </Reveal>
+
+        <FeaturedCourses />
+      </Container>
+    </section>
+  );
+}
+
+function FeaturedCourses() {
   const { courses, tracks, hydrated, currentUser, isEnrolled } = useApp();
   const featured = pickFeatured(courses);
   const [preview, setPreview] = React.useState<Course | null>(null);

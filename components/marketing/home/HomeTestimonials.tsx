@@ -8,14 +8,29 @@ import { CARD, ROUND_BUTTON, SectionHead } from "@/components/marketing/SectionH
 import { Reveal } from "@/components/motion/Reveal";
 import { Avatar } from "@/components/ui/Avatar";
 import { V2_AVATAR } from "@/components/v2/ui";
+import { useHomeContent } from "@/components/marketing/home/HomeContent";
+import { useApp } from "@/lib/store/AppProvider";
+import type { TopicReview } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { TESTIMONIALS } from "@/lib/testimonials";
 
 /**
- * Hidden entirely until real quotes are added to lib/testimonials.ts — same
- * self-hiding pattern as the mentors and books strips.
+ * The reviews the admin featured (Admin → Reviews), from learners and added by
+ * hand. Hidden entirely until there is at least one, like the mentors and books strips.
  */
 export function HomeTestimonials() {
+  const c = useHomeContent();
+  const { loadTopicReviews, hydrated } = useApp();
+  const [reviews, setReviews] = React.useState<TopicReview[]>([]);
+  React.useEffect(() => {
+    if (!hydrated) return;
+    let active = true;
+    loadTopicReviews(null).then((list) => active && setReviews(list));
+    return () => {
+      active = false;
+    };
+    // One read once the store is ready; loadTopicReviews changes with every store update.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hydrated]);
   const [emblaRef, emblaApi] = useEmblaCarousel({ align: "start", containScroll: "trimSnaps" });
   const [canPrev, setCanPrev] = React.useState(false);
   const [canNext, setCanNext] = React.useState(false);
@@ -33,13 +48,13 @@ export function HomeTestimonials() {
     };
   }, [emblaApi]);
 
-  if (!TESTIMONIALS.length) return null;
+  if (!reviews.length) return null;
 
   return (
     <section className="py-16 sm:py-20">
       <Container width="wide">
         <Reveal className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHead tag="In their words" title="What learners take away" />
+          <SectionHead tag={c.testimonialsTag} title={c.testimonialsTitle} />
 
           <div className="flex items-center gap-2.5">
             <button
@@ -65,20 +80,20 @@ export function HomeTestimonials() {
 
         <div className="-mx-5 -mb-8 mt-4 overflow-hidden px-5 py-8" ref={emblaRef}>
           <div className="-ml-5 flex touch-pan-y">
-            {TESTIMONIALS.map((t, i) => (
+            {reviews.map((t) => (
               <div
-                key={`${t.name}-${i}`}
+                key={t.id}
                 className="min-w-0 shrink-0 grow-0 basis-[88%] pl-5 sm:basis-[58%] lg:basis-[40%]"
               >
                 <figure className={cn(CARD, "flex h-full flex-col p-7 sm:p-8")}>
                   <blockquote className="flex-1 text-pretty text-base leading-7 text-heading">
-                    &ldquo;{t.quote}&rdquo;
+                    &ldquo;{t.review}&rdquo;
                   </blockquote>
                   <figcaption className="mt-7 flex items-center gap-3.5">
-                    <Avatar src={t.photoUrl} name={t.name} size={42} className={V2_AVATAR} />
+                    <Avatar src={null} name={t.name} size={42} className={V2_AVATAR} />
                     <div className="min-w-0">
                       <p className="truncate font-heading text-[15px] font-semibold text-heading">{t.name}</p>
-                      <p className="truncate text-xs font-medium text-muted">{t.role}</p>
+                      {t.title && <p className="truncate text-xs font-medium text-muted">{t.title}</p>}
                     </div>
                   </figcaption>
                 </figure>

@@ -17,28 +17,14 @@ import { Container } from "@/components/marketing/Container";
 import { Typewriter } from "@/components/marketing/Typewriter";
 import { LogoMark } from "@/components/ui/Logo";
 import { v2Button } from "@/components/v2/button";
-import { ROLES, type Role } from "@/lib/types";
+import { ROLES, rolePlural, type Role } from "@/lib/types";
+import { useHomeContent } from "@/components/marketing/home/HomeContent";
 import { cn } from "@/lib/utils";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-const STEPS = [
-  {
-    tag: "Learn with AI",
-    title: "Learn with AI",
-    text: "Watch the professor's video lessons with a personal AI tutor and class notes beside every video.",
-  },
-  {
-    tag: "Choose your path",
-    title: "Built for who you are right now",
-    text: "Your dashboard, catalog, and recommendations adapt to your path from the moment you join.",
-  },
-  {
-    tag: "Prove it & level up",
-    title: "Prove it & level up",
-    text: "Pass AI-graded checkpoints, earn credits, and unlock the next stage.",
-  },
-];
+// Three scenes, each with its own picture; their words come from Admin → Homepage.
+const SCENES = [0, 1, 2] as const;
 
 // Scroll progress (0 to 1) at which each scene fades in and out. One scene is fully
 // gone before the next begins, so two never show through each other.
@@ -52,7 +38,7 @@ const WINDOWS: [number[], number[]][] = [
 ];
 
 function StepText({ index, className }: { index: number; className?: string }) {
-  const s = STEPS[index];
+  const s = useHomeContent().storySteps[index] ?? { tag: "", title: "", text: "" };
   return (
     <div className={className}>
       <span className="rounded-full bg-v2-gold-soft px-3 py-1.5 text-xs font-semibold text-v2-gold-text">
@@ -84,8 +70,8 @@ export function HomeStory() {
 
       <section className={cn("py-16 sm:py-20", !still && "xl:hidden")}>
         <Container width="wide" className="space-y-16">
-          {STEPS.map((s, i) => (
-            <div key={s.tag} className="grid items-center gap-6 xl:grid-cols-[360px_minmax(0,1fr)] xl:gap-14">
+          {SCENES.map((i) => (
+            <div key={i} className="grid items-center gap-6 xl:grid-cols-[360px_minmax(0,1fr)] xl:gap-14">
               <StepText index={i} />
               {[<LessonScene key="l" />, <PathsScene key="p" />, <CheckpointScene key="c" />][i]}
             </div>
@@ -118,8 +104,8 @@ function PinnedStory() {
         <Container width="wide" className="grid grid-cols-[360px_minmax(0,1fr)] items-center gap-14">
           <div>
             <div aria-hidden className="flex gap-1.5">
-              {STEPS.map((s, i) => (
-                <span key={s.tag} className={cn("h-1.5 rounded-full transition-all duration-500", i === active ? "w-10 bg-[#E9B93E]" : "w-4 bg-surface-2")} />
+              {SCENES.map((i) => (
+                <span key={i} className={cn("h-1.5 rounded-full transition-all duration-500", i === active ? "w-10 bg-[#E9B93E]" : "w-4 bg-surface-2")} />
               ))}
             </div>
             <AnimatePresence mode="wait">
@@ -282,7 +268,7 @@ function PathsScene({ progress }: { progress?: MotionValue<number> }) {
                   </span>
                   <ArrowUpRight className="h-4 w-4 text-heading opacity-0 transition-opacity duration-200 group-hover:opacity-100" strokeWidth={2.25} />
                 </span>
-                <span className="mt-4 block font-heading text-lg font-semibold leading-[23px] text-heading">For {role.label}s</span>
+                <span className="mt-4 block font-heading text-lg font-semibold leading-[23px] text-heading">For {rolePlural(role.id).toLowerCase()}</span>
                 <span className="mt-1 block text-xs font-medium leading-[18px] text-v2-body">{role.tagline}</span>
               </Link>
             </Pop>

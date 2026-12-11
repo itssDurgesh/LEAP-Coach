@@ -20,7 +20,7 @@ export function HomeBooks() {
     <section id="books" className="py-16 sm:py-20">
       <Container width="wide">
         <Reveal>
-          <SectionHead tag="Books" title={c.booksHeading} text={c.booksSubheading} />
+          <SectionHead tag={c.booksTag} title={c.booksHeading} text={c.booksSubheading} />
         </Reveal>
 
         <Stagger className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" gap={0.09}>

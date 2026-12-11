@@ -315,6 +315,11 @@ export function roleLabel(r: Role | null | undefined): string {
   return ROLES.find((x) => x.id === r)?.label ?? r;
 }
 
+/** Plural name of a learner path, e.g. "Entrepreneurs and CXOs". */
+export function rolePlural(r: Role): string {
+  return { student: "Students", professional: "Professionals", entrepreneur: "Entrepreneurs and CXOs" }[r];
+}
+
 /** All categories a topic belongs to (falls back to its primary category). */
 export function courseCategories(c: Pick<Course, "category" | "categories">): Role[] {
   return c.categories && c.categories.length ? c.categories : [c.category];

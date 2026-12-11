@@ -14,7 +14,7 @@ import { uploadMedia } from "@/lib/supabase/storage";
 
 export default function AdminHomepagePage() {
   return (
-    <AdminShell title="Homepage" subtitle="Edit the hero, stats, mentors strip & book showcase on the public site" requires="homepage">
+    <AdminShell title="Homepage" subtitle="Every word on the home page, section by section, and the book showcase" requires="homepage">
       <HomepageAdmin />
     </AdminShell>
   );
@@ -55,20 +55,20 @@ function SiteContentForm({
     setForm(fn);
   };
   const set = (patch: Partial<SiteContent>) => update((f) => ({ ...f, ...patch }));
-  const setStat = (i: number, patch: Partial<SiteStat>) =>
-    update((f) => ({ ...f, stats: f.stats.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
-  const addStat = () => update((f) => ({ ...f, stats: [...f.stats, { value: "", label: "" }] }));
-  const removeStat = (i: number) => update((f) => ({ ...f, stats: f.stats.filter((_, j) => j !== i) }));
-  const setPStat = (i: number, patch: Partial<SiteStat>) =>
-    update((f) => ({ ...f, professorStats: f.professorStats.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
-  const addPStat = () => update((f) => ({ ...f, professorStats: [...f.professorStats, { value: "", label: "" }] }));
-  const removePStat = (i: number) =>
-    update((f) => ({ ...f, professorStats: f.professorStats.filter((_, j) => j !== i) }));
+  // One item of a list field (hero cards, story scenes, feature cards).
+  const setAt = <K extends "heroBadges" | "storySteps" | "features">(key: K, i: number, patch: Partial<SiteContent[K][number]>) =>
+    update((f) => {
+      const list = [...f[key]] as SiteContent[K][number][];
+      list[i] = { ...list[i], ...patch } as SiteContent[K][number];
+      return { ...f, [key]: list };
+    });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    const res = await onSave(form);
+    // Blank lines left in the one-per-line lists are dropped on save.
+    const clean = (l: string[]) => l.map((x) => x.trim()).filter(Boolean);
+    const res = await onSave({ ...form, professorHighlights: clean(form.professorHighlights), professorQuotes: clean(form.professorQuotes) });
     if (!res.ok) {
       setError(res.error ?? "Couldn't save — please try again.");
       return;
@@ -84,8 +84,8 @@ function SiteContentForm({
     <form onSubmit={submit}>
       <Card padded className="space-y-5">
         <div>
-          <h2 className="font-heading text-lg font-bold text-heading">Hero section</h2>
-          <p className="text-sm text-muted">The headline area at the top of the landing page.</p>
+          <h2 className="font-heading text-lg font-bold text-heading">Hero</h2>
+          <p className="text-sm text-muted">The headline area at the top of the home page.</p>
         </div>
 
         <Field label="Eyebrow (animated line after L·E·A·P)">
@@ -117,94 +117,153 @@ function SiteContentForm({
           </Field>
         </div>
 
-        <Field label="Hero quote">
+        <Field label="Hero quote" hint="Shown under the hero video">
           <Textarea value={form.heroQuote} onChange={(e) => set({ heroQuote: e.target.value })} className="min-h-[64px]" />
         </Field>
 
-        {/* Stats */}
-        <div className="border-t border-hair pt-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-heading font-semibold text-heading">Stats bar</h3>
-              <p className="text-sm text-muted">The counters below the hero (value + label).</p>
-            </div>
-            <Button type="button" variant="outline" size="sm" onClick={addStat}>
-              <Plus className="h-4 w-4" /> Add stat
-            </Button>
-          </div>
-          <div className="mt-4 space-y-3">
-            {form.stats.map((s, i) => (
-              <div key={i} className="flex items-end gap-3">
-                <Field label={i === 0 ? "Value" : undefined} className="w-28">
-                  <Input value={s.value} onChange={(e) => setStat(i, { value: e.target.value })} placeholder="40+" />
-                </Field>
-                <Field label={i === 0 ? "Label" : undefined} className="flex-1">
-                  <Input value={s.label} onChange={(e) => setStat(i, { label: e.target.value })} placeholder="Coaching Topics" />
-                </Field>
-                <button
-                  type="button"
-                  onClick={() => removeStat(i)}
-                  className="mb-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-faint hover:bg-red-50 hover:text-red-600"
-                  aria-label="Remove stat"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Field label="Main button">
+            <Input value={form.heroPrimaryCta} onChange={(e) => set({ heroPrimaryCta: e.target.value })} />
+          </Field>
+          <Field label="Second button">
+            <Input value={form.heroSecondaryCta} onChange={(e) => set({ heroSecondaryCta: e.target.value })} />
+          </Field>
         </div>
 
-        {/* Professor achievement stats */}
-        <div className="border-t border-hair pt-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="font-heading font-semibold text-heading">Professor achievement stats</h3>
-              <p className="text-sm text-muted">The grid in the &ldquo;Meet your mentor&rdquo; section.</p>
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[0, 1].map((i) => (
+            <div key={i} className="space-y-3 rounded-2xl border border-hair p-4">
+              <p className="text-sm font-semibold text-heading">Small card {i + 1} beside the video</p>
+              <Field label="Title">
+                <Input value={form.heroBadges[i]?.title ?? ""} onChange={(e) => setAt("heroBadges", i, { title: e.target.value })} />
+              </Field>
+              <Field label="Line under it">
+                <Input value={form.heroBadges[i]?.text ?? ""} onChange={(e) => setAt("heroBadges", i, { text: e.target.value })} />
+              </Field>
             </div>
-            <Button type="button" variant="outline" size="sm" onClick={addPStat}>
-              <Plus className="h-4 w-4" /> Add stat
-            </Button>
-          </div>
-          <div className="mt-4 space-y-3">
-            {form.professorStats.map((s, i) => (
-              <div key={i} className="flex items-end gap-3">
-                <Field label={i === 0 ? "Value" : undefined} className="w-28">
-                  <Input value={s.value} onChange={(e) => setPStat(i, { value: e.target.value })} placeholder="67" />
-                </Field>
-                <Field label={i === 0 ? "Label" : undefined} className="flex-1">
-                  <Input value={s.label} onChange={(e) => setPStat(i, { label: e.target.value })} placeholder="Research publications" />
-                </Field>
-                <button
-                  type="button"
-                  onClick={() => removePStat(i)}
-                  className="mb-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-faint hover:bg-red-50 hover:text-red-600"
-                  aria-label="Remove stat"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-            ))}
-          </div>
+          ))}
         </div>
 
-        {/* Section headings */}
-        <div className="border-t border-hair pt-5">
-          <h3 className="font-heading font-semibold text-heading">Section headings</h3>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Field label="Mentors heading">
-              <Input value={form.mentorsHeading} onChange={(e) => set({ mentorsHeading: e.target.value })} />
+        <StatsEditor
+          title="Numbers under the hero"
+          hint="The professor's figures shown below the headline."
+          stats={form.heroStats}
+          onChange={(heroStats) => set({ heroStats })}
+        />
+        <StatsEditor title="Stats bar" hint="The counters further down the page." stats={form.stats} onChange={(stats) => set({ stats })} />
+
+        <Group title="How it works" hint="The three scenes that play while visitors scroll. Each keeps its own picture.">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="space-y-3 rounded-2xl border border-hair p-4">
+              <p className="text-sm font-semibold text-heading">Scene {i + 1}</p>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label="Tag">
+                  <Input value={form.storySteps[i]?.tag ?? ""} onChange={(e) => setAt("storySteps", i, { tag: e.target.value })} />
+                </Field>
+                <Field label="Title">
+                  <Input value={form.storySteps[i]?.title ?? ""} onChange={(e) => setAt("storySteps", i, { title: e.target.value })} />
+                </Field>
+              </div>
+              <Field label="Text">
+                <Textarea value={form.storySteps[i]?.text ?? ""} onChange={(e) => setAt("storySteps", i, { text: e.target.value })} className="min-h-[64px]" />
+              </Field>
+            </div>
+          ))}
+        </Group>
+
+        <Group title="What you get" hint="The section with four cards.">
+          <SectionFields form={form} set={set} tag="featuresTag" title="featuresTitle" text="featuresText" />
+          {["Video lessons card", "AI tutor card", "Assessments card", "Tracks card"].map((name, i) => (
+            <div key={i} className="space-y-3 rounded-2xl border border-hair p-4">
+              <p className="text-sm font-semibold text-heading">{name}</p>
+              <Field label="Title">
+                <Input value={form.features[i]?.title ?? ""} onChange={(e) => setAt("features", i, { title: e.target.value })} />
+              </Field>
+              <Field label="Text">
+                <Textarea value={form.features[i]?.text ?? ""} onChange={(e) => setAt("features", i, { text: e.target.value })} className="min-h-[64px]" />
+              </Field>
+            </div>
+          ))}
+        </Group>
+
+        <Group
+          title="Featured programs"
+          hint="Choose which topics appear in Content Studio: open a topic and tick Feature on the home page. Visitors who press the link below see only topics set to Show to visitors."
+        >
+          <SectionFields form={form} set={set} tag="featuredTag" title="featuredTitle" />
+          <Field label="Link to the catalog">
+            <Input value={form.featuredCta} onChange={(e) => set({ featuredCta: e.target.value })} />
+          </Field>
+        </Group>
+
+        <Group title="Meet your mentor" hint="Prof. Vishal Gupta's section.">
+          <SectionFields form={form} set={set} tag="professorTag" title="professorHeading" />
+          <Field label="Role">
+            <Input value={form.professorRole} onChange={(e) => set({ professorRole: e.target.value })} />
+          </Field>
+          <Field label="Bio">
+            <Textarea value={form.professorBio} onChange={(e) => set({ professorBio: e.target.value })} className="min-h-[140px]" />
+          </Field>
+          <Field label="Highlights" hint="One per line, shown with a tick.">
+            <Textarea
+              value={form.professorHighlights.join("\n")}
+              onChange={(e) => set({ professorHighlights: e.target.value.split("\n") })}
+              className="min-h-[110px]"
+            />
+          </Field>
+          <Field label="Quotes" hint="One quote per line. Visitors see one at a time and can step through them.">
+            <Textarea
+              value={form.professorQuotes.join("\n")}
+              onChange={(e) => set({ professorQuotes: e.target.value.split("\n") })}
+              className="min-h-[110px]"
+            />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-3">
+            {(["linkedin", "youtube", "instagram"] as const).map((k) => (
+              <Field key={k} label={{ linkedin: "LinkedIn link", youtube: "YouTube link", instagram: "Instagram link" }[k]} hint="Leave empty to hide">
+                <Input
+                  value={form.professorLinks[k]}
+                  onChange={(e) => set({ professorLinks: { ...form.professorLinks, [k]: e.target.value } })}
+                  placeholder="https://"
+                />
+              </Field>
+            ))}
+          </div>
+          <StatsEditor
+            title="Achievement figures"
+            hint="The grid under the bio."
+            stats={form.professorStats}
+            onChange={(professorStats) => set({ professorStats })}
+          />
+        </Group>
+
+        <Group title="Other sections" hint="Small label above each heading, then the heading.">
+          <SectionFields form={form} set={set} tag="mentorsTag" title="mentorsHeading" text="mentorsSubheading" label="Team strip" />
+          <SectionFields form={form} set={set} tag="testimonialsTag" title="testimonialsTitle" label="Reviews strip (shows featured reviews from Admin → Reviews)" />
+          <SectionFields form={form} set={set} tag="booksTag" title="booksHeading" text="booksSubheading" label="Books" />
+          <SectionFields form={form} set={set} tag="pricingTag" title="pricingTitle" text="pricingText" label="Pricing" />
+          <SectionFields form={form} set={set} tag="faqTag" title="faqTitle" label="Questions" />
+        </Group>
+
+        <Group title="Closing call to action" hint="The navy panel at the end of the page.">
+          <Field label="Title">
+            <Input value={form.ctaTitle} onChange={(e) => set({ ctaTitle: e.target.value })} />
+          </Field>
+          <Field label="Phrase in gold" hint="Must appear in the title exactly as typed.">
+            <Input value={form.ctaHighlight} onChange={(e) => set({ ctaHighlight: e.target.value })} />
+          </Field>
+          <Field label="Text">
+            <Textarea value={form.ctaText} onChange={(e) => set({ ctaText: e.target.value })} className="min-h-[64px]" />
+          </Field>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Main button">
+              <Input value={form.ctaPrimary} onChange={(e) => set({ ctaPrimary: e.target.value })} />
             </Field>
-            <Field label="Mentors sub-heading">
-              <Input value={form.mentorsSubheading} onChange={(e) => set({ mentorsSubheading: e.target.value })} />
-            </Field>
-            <Field label="Books heading">
-              <Input value={form.booksHeading} onChange={(e) => set({ booksHeading: e.target.value })} />
-            </Field>
-            <Field label="Books sub-heading">
-              <Input value={form.booksSubheading} onChange={(e) => set({ booksSubheading: e.target.value })} />
+            <Field label="Second button">
+              <Input value={form.ctaSecondary} onChange={(e) => set({ ctaSecondary: e.target.value })} />
             </Field>
           </div>
-        </div>
+        </Group>
 
         <div className="flex items-center justify-end gap-3 border-t border-hair pt-4">
           {error && <span className="mr-auto text-sm font-medium text-red-600">{error}</span>}
@@ -219,6 +278,106 @@ function SiteContentForm({
         </div>
       </Card>
     </form>
+  );
+}
+
+/* ───────────────────────── form pieces ───────────────────────── */
+
+function Group({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-4 border-t border-hair pt-5">
+      <div>
+        <h3 className="font-heading font-semibold text-heading">{title}</h3>
+        {hint && <p className="text-sm text-muted">{hint}</p>}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+type TextKey = { [K in keyof SiteContent]: SiteContent[K] extends string ? K : never }[keyof SiteContent];
+
+/** Tag, heading and (optionally) the line under it, for one section. */
+function SectionFields({
+  form,
+  set,
+  tag,
+  title,
+  text,
+  label,
+}: {
+  form: SiteContent;
+  set: (patch: Partial<SiteContent>) => void;
+  tag: TextKey;
+  title: TextKey;
+  text?: TextKey;
+  label?: string;
+}) {
+  return (
+    <div className="space-y-3">
+      {label && <p className="text-sm font-semibold text-heading">{label}</p>}
+      <div className="grid gap-3 sm:grid-cols-[180px_minmax(0,1fr)]">
+        <Field label="Label">
+          <Input value={form[tag]} onChange={(e) => set({ [tag]: e.target.value })} />
+        </Field>
+        <Field label="Heading">
+          <Input value={form[title]} onChange={(e) => set({ [title]: e.target.value })} />
+        </Field>
+      </div>
+      {text && (
+        <Field label="Line under the heading">
+          <Input value={form[text]} onChange={(e) => set({ [text]: e.target.value })} />
+        </Field>
+      )}
+    </div>
+  );
+}
+
+/** A list of figures (value + label) with add and remove. */
+function StatsEditor({
+  title,
+  hint,
+  stats,
+  onChange,
+}: {
+  title: string;
+  hint: string;
+  stats: SiteStat[];
+  onChange: (stats: SiteStat[]) => void;
+}) {
+  const setStat = (i: number, patch: Partial<SiteStat>) => onChange(stats.map((s, j) => (j === i ? { ...s, ...patch } : s)));
+  return (
+    <div className="border-t border-hair pt-5">
+      <div className="flex items-center justify-between gap-3">
+        <div>
+          <h3 className="font-heading font-semibold text-heading">{title}</h3>
+          <p className="text-sm text-muted">{hint}</p>
+        </div>
+        <Button type="button" variant="outline" size="sm" onClick={() => onChange([...stats, { value: "", label: "" }])}>
+          <Plus className="h-4 w-4" /> Add
+        </Button>
+      </div>
+      <div className="mt-4 space-y-3">
+        {stats.map((s, i) => (
+          <div key={i} className="flex items-end gap-3">
+            <Field label={i === 0 ? "Value" : undefined} className="w-28">
+              <Input value={s.value} onChange={(e) => setStat(i, { value: e.target.value })} placeholder="40+" />
+            </Field>
+            <Field label={i === 0 ? "Label" : undefined} className="flex-1">
+              <Input value={s.label} onChange={(e) => setStat(i, { label: e.target.value })} placeholder="Coaching topics" />
+            </Field>
+            <button
+              type="button"
+              onClick={() => onChange(stats.filter((_, j) => j !== i))}
+              className="mb-1 grid h-9 w-9 shrink-0 place-items-center rounded-lg text-faint hover:bg-red-50 hover:text-red-600"
+              aria-label="Remove"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
