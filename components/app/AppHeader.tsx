@@ -41,8 +41,24 @@ const navLinks = [
   { label: "Sessions", href: "/sessions", icon: Video },
 ];
 
+/** Unread count on the Announcements link, like an unread chat: hidden at zero. */
+function UnreadBadge({ count, className }: { count: number; className?: string }) {
+  if (count <= 0) return null;
+  return (
+    <span
+      className={cn(
+        "inline-grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#E9B93E] px-1 text-[11px] font-semibold leading-none tabular-nums text-navy-800",
+        className,
+      )}
+    >
+      {count > 9 ? "9+" : count}
+      <span className="sr-only"> unread</span>
+    </span>
+  );
+}
+
 export function AppHeader() {
-  const { currentUser, signOut } = useApp();
+  const { currentUser, signOut, unreadAnnouncements } = useApp();
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -80,7 +96,7 @@ export function AppHeader() {
                   href={l.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors duration-200 xl:px-3.5",
+                    "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-2 text-sm transition-colors duration-200 xl:px-3.5",
                     // The current section is a filled pill; the rest fill softly on hover.
                     active
                       ? "bg-v2-strong font-semibold text-v2-on-strong"
@@ -88,6 +104,7 @@ export function AppHeader() {
                   )}
                 >
                   {l.label}
+                  {l.href === "/announcements" && !active && <UnreadBadge count={unreadAnnouncements} />}
                 </Link>
               );
             })}
@@ -229,6 +246,7 @@ export function AppHeader() {
                         <l.icon className="h-4 w-4" />
                       </span>
                       {l.label}
+                      {l.href === "/announcements" && <UnreadBadge count={unreadAnnouncements} className="ml-auto" />}
                     </Link>
                   );
                 })}

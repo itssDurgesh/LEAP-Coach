@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import { Megaphone, Pin } from "lucide-react";
 import { AppShell } from "@/components/app/AppShell";
 import { PageHead, V2Card } from "@/components/v2/ui";
@@ -26,10 +27,28 @@ function Audience({ announcement: a }: { announcement: Announcement }) {
   return <span className={`${CHIP} bg-lv-self-tint text-lv-self-dark`}>{roleLabel(a.targetRole)}</span>;
 }
 
+/** Small gold dot beside an announcement published since the last visit. */
+function NewDot() {
+  return (
+    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-v2-gold-text">
+      <span aria-hidden className="h-2 w-2 rounded-full bg-[#E9B93E]" /> New
+    </span>
+  );
+}
+
 function Announcements() {
-  const { announcements, currentUser } = useApp();
+  const { announcements, currentUser, announcementsSeenAt, markAnnouncementsSeen } = useApp();
+  // Opening the page reads everything on it. The time of the previous visit is kept
+  // for this visit, so what arrived since then still shows as new until the next one.
+  const [previousVisit] = React.useState(announcementsSeenAt);
+  React.useEffect(() => {
+    markAnnouncementsSeen();
+    // Once per visit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   if (!currentUser) return null;
   const role = currentUser.role;
+  const isNew = (a: Announcement) => !previousVisit || a.createdAt > previousVisit;
 
   const list = announcements
     .filter((a) => a.published && (a.targetRole === "all" || a.targetRole === role))
@@ -41,7 +60,7 @@ function Announcements() {
     <div className="space-y-7">
       <PageHead
         title="Announcements"
-        description="Updates and news from the LEAP Coach team."
+        description="Updates and news from the LEAP Coach team"
         actions={
           list.length > 0 && (
             <span className={`${CHIP} border border-hair bg-card text-v2-body`}>
@@ -66,6 +85,7 @@ function Announcements() {
                 <Pin className="h-3.5 w-3.5" /> Pinned
               </span>
               <Audience announcement={a} />
+              {isNew(a) && <NewDot />}
               <span className="text-[13px] font-medium text-muted">
                 {a.authorName} &nbsp;·&nbsp; {fmtDate(a.createdAt)}
               </span>
@@ -87,6 +107,7 @@ function Announcements() {
                 <span className="min-w-0 flex-1 text-[13px] font-medium text-muted">
                   {a.authorName} &nbsp;·&nbsp; {timeAgo(a.createdAt)}
                 </span>
+                {isNew(a) && <NewDot />}
                 <Audience announcement={a} />
               </div>
               <h2 className="font-heading text-lg font-semibold leading-[23px] tracking-[-0.01em] text-heading">{a.title}</h2>

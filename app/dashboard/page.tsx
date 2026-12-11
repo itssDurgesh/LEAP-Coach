@@ -7,7 +7,7 @@ import { useReducedMotion } from "motion/react";
 import { AppShell } from "@/components/app/AppShell";
 import { Typewriter } from "@/components/marketing/Typewriter";
 import { AlsoInProgress, ContinueCard, type InProgressTopic } from "@/components/dashboard/ContinueCard";
-import { AnnouncementBanner, LeadershipMap, NextSessionCard, StandingCard, WisdomCard } from "@/components/dashboard/DashboardCards";
+import { LeadershipMap, NextSessionCard, StandingCard, WisdomCard } from "@/components/dashboard/DashboardCards";
 import { ExploreTabs } from "@/components/dashboard/ExploreTabs";
 import { IdeaOfTheDay } from "@/components/dashboard/IdeaOfTheDay";
 import { UpgradeBand } from "@/components/dashboard/UpgradeBand";
@@ -54,7 +54,6 @@ function DashboardContent() {
     tips,
     resources,
     articles,
-    announcements,
     ideas,
     submissions,
     isEnrolled,
@@ -127,10 +126,6 @@ function DashboardContent() {
     .sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1))
     .slice(0, 2);
 
-  const latestAnnouncement = announcements
-    .filter((a) => a.published && (a.targetRole === "all" || a.targetRole === role))
-    .sort((a, b) => (a.pinned !== b.pinned ? (a.pinned ? -1 : 1) : a.createdAt < b.createdAt ? 1 : -1))[0];
-
   const idea = ideaForDay(ideas, role, now);
 
   const profileMissing = missingProfileFields(currentUser);
@@ -161,13 +156,8 @@ function DashboardContent() {
   return (
     <IntroContext.Provider value={intro}>
       <div className="space-y-10">
-        {/* ── Announcement + welcome ── */}
+        {/* ── Welcome. Announcements live on their own page; the menu shows how many are unread. ── */}
         <div className="space-y-7">
-          {latestAnnouncement && (
-            <Rise delay={0.05}>
-              <AnnouncementBanner announcement={latestAnnouncement} />
-            </Rise>
-          )}
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="min-w-0">
               <h1 className="font-heading text-[32px] font-bold leading-[1.15] tracking-[-0.015em] text-heading sm:text-[40px]">

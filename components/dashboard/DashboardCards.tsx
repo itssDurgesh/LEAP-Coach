@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ArrowRight, Check, Flag, Megaphone, Quote, Trophy, Video } from "lucide-react";
+import { ArrowRight, Check, Flag, Quote, Trophy, Video } from "lucide-react";
 import { daysUntil, hostInitials } from "@/components/SessionCard";
 import { StampGrid } from "@/components/v2/StampGrid";
 import { Avatar } from "@/components/ui/Avatar";
@@ -12,28 +12,8 @@ import { levelStyle, shortLevelLabel } from "@/lib/levels";
 import { computeStamps } from "@/lib/stamps";
 import { creditOutlook, topicComplete } from "@/lib/credits";
 import { CREDIT_TIERS, tierForCredits, courseCategories, roleLabel } from "@/lib/types";
-import type { Announcement, DailyTip, LeaderboardEntry, LiveSession, Role } from "@/lib/types";
-import { cn, timeAgo } from "@/lib/utils";
-
-/** One slim line for the latest announcement. */
-export function AnnouncementBanner({ announcement }: { announcement: Announcement }) {
-  return (
-    <Link
-      href="/announcements"
-      className="group flex items-center gap-3 rounded-full bg-card py-2 pl-2 pr-4 shadow-v2-soft transition-shadow duration-200 hover:shadow-v2-card"
-    >
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-v2-gold-soft text-gold-600">
-        <Megaphone className="h-4 w-4" />
-      </span>
-      <span className="min-w-0 flex-1 truncate text-sm font-semibold text-heading sm:max-w-[50%] sm:flex-none">{announcement.title}</span>
-      <span className="hidden min-w-0 flex-1 truncate text-sm text-muted sm:block">{announcement.body}</span>
-      <span className="hidden shrink-0 text-xs font-medium text-muted sm:block">{timeAgo(announcement.createdAt)}</span>
-      <span className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-heading">
-        Read <ArrowRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-      </span>
-    </Link>
-  );
-}
+import type { DailyTip, LeaderboardEntry, LiveSession, Role } from "@/lib/types";
+import { cn } from "@/lib/utils";
 
 export function NextSessionCard({ session }: { session: LiveSession | undefined }) {
   const { currentUser, toggleAttendance } = useApp();

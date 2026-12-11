@@ -440,6 +440,8 @@ interface AppContextValue extends AppState {
   deleteManualReview(id: string): Promise<{ ok: boolean; error?: string }>;
   // announcements the learner has not seen yet (menu badge)
   unreadAnnouncements: number;
+  /** When the learner last opened Announcements (null = never): the page marks newer ones as new. */
+  announcementsSeenAt: string | null;
   markAnnouncementsSeen(): void;
   /** Pull team portraits into the store — only the pages that render them call this. */
   ensureTeamPhotos(): Promise<void>;
@@ -1689,6 +1691,7 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
             (!seen || a.createdAt > seen),
         ).length;
       })(),
+      announcementsSeenAt: currentUser && annSeen?.userId === currentUser.id ? annSeen.at : null,
       markAnnouncementsSeen() {
         if (!currentUser) return;
         const at = new Date().toISOString();
