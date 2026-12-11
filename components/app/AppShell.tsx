@@ -42,7 +42,7 @@ export function AppShell({ children, signedOutTo = "/signup" }: { children: Reac
   return (
     <div className="app-v2 min-h-screen bg-surface font-sans text-heading">
       <AppHeader />
-      <main className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 xl:px-[72px]">{children}</main>
+      <main className="mx-auto max-w-[1440px] px-5 py-8 sm:px-8 xl:px-12">{children}</main>
     </div>
   );
 }

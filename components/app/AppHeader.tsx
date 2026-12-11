@@ -67,7 +67,7 @@ export function AppHeader() {
       <header className="sticky top-0 z-40 border-b border-hair bg-card">
         {/* Three columns on wide screens, so the menu sits in the exact centre of the bar
             whatever the widths of the logo and the account controls beside it. */}
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] xl:px-[72px]">
+        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] xl:px-12">
           <div className="flex min-w-0">
             <Logo href="/dashboard" priority plain />
           </div>
