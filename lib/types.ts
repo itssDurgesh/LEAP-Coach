@@ -803,8 +803,8 @@ export interface SiteContent {
 
 export const DEFAULT_SITE_CONTENT: SiteContent = {
   heroEyebrow: "Leadership Excellence and Authentic Performance",
-  heroTitle: "Scaling Human Wisdom through High Performance Stars",
-  heroHighlights: ["Human Wisdom", "High Performance Stars"],
+  heroTitle: "Scaling Human Wisdom through High-Performance Stars",
+  heroHighlights: ["Human Wisdom", "High-Performance Stars"],
   heroSubtitle:
     "Evidence-based coaching for students, professionals and entrepreneurs or CXOs: structured topics, a personal AI tutor on every video, and assessments that teach as well as test.",
   heroQuote: "Lead from your values, not from fear of judgement.",
@@ -896,7 +896,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   ],
   mentorsTag: "Our team",
   mentorsHeading: "Meet the people behind LEAP",
-  mentorsSubheading: "Mentors, researchers and coaches who help you become a high-performance star.",
+  mentorsSubheading: "Mentors, researchers and coaches who help you become a High-Performance star.",
   testimonialsTag: "In their words",
   testimonialsTitle: "What learners take away",
   booksTag: "Books",
@@ -907,8 +907,8 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   pricingText: "One topic, one category or everything. Every price is one-time, for a full year of access.",
   faqTag: "Questions",
   faqTitle: "Before you start",
-  ctaTitle: "Ready to become a high performance star?",
-  ctaHighlight: "high performance star",
+  ctaTitle: "Ready to become a High-Performance star?",
+  ctaHighlight: "High-Performance star",
   ctaText: "Join LEAP Coach today and start your first lesson in minutes.",
   ctaPrimary: "Start your journey",
   ctaSecondary: "I already have an account",

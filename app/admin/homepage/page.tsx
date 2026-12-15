@@ -100,7 +100,7 @@ function SiteContentForm({
           <Input
             value={form.heroHighlights.join(", ")}
             onChange={(e) => set({ heroHighlights: e.target.value.split(",").map((s) => s.trim()).filter(Boolean) })}
-            placeholder="Human Wisdom, High Performance Stars"
+            placeholder="Human Wisdom, High-Performance Stars"
           />
         </Field>
 

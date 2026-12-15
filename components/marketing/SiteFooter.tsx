@@ -49,8 +49,8 @@ export function SiteFooter() {
             <div className="col-span-2 lg:col-span-4">
               <Logo href={null} />
               <p className="mt-4 max-w-xs text-sm leading-6 text-v2-body">
-                High-quality, evidence-based learning that scales human wisdom and creates high
-                performance stars.
+                High-quality, evidence-based learning that scales human wisdom and creates High-Performance
+                stars.
               </p>
               <div className="mt-5 flex gap-2">
                 {socials.map(({ Icon, href, label }) => (

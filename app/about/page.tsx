@@ -159,7 +159,7 @@ export default function AboutPage() {
               </p>
               <p>
                 Our learners build the ability to influence without authority, develop power, create a
-                strong personal brand and executive presence, build high-performance organisations, and
+                strong personal brand and executive presence, build High-Performance organisations, and
                 sustain well-being through positive thinking, emotional resilience, and authentic living.
               </p>
               <p>
