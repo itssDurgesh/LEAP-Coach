@@ -137,7 +137,9 @@ function PreviewDialog({ course: c, onClose }: { course: Course; onClose: () => 
   ];
 
   return (
-    <div className="app-v2 fixed inset-0 z-50 !m-0 flex items-end justify-center sm:items-center sm:p-6">
+    // data-lenis-prevent: the home page's smooth scroll (Lenis) otherwise takes every
+    // wheel event and scrolls the page behind, so the session list never moves.
+    <div data-lenis-prevent className="app-v2 fixed inset-0 z-50 !m-0 flex items-end justify-center sm:items-center sm:p-6">
       <div aria-hidden className="absolute inset-0 animate-fade-in bg-navy-950/55" onClick={onClose} />
       <div
         ref={panel}

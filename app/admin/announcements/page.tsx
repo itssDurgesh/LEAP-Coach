@@ -335,7 +335,7 @@ function Form({
             <option value="all">All learners</option>
             <option value="student">Students</option>
             <option value="professional">Professionals</option>
-            <option value="entrepreneur">Entrepreneurs</option>
+            <option value="entrepreneur">Entrepreneurs and CXOs</option>
           </Select>
         </div>
         <label className="inline-flex items-center gap-2 text-sm text-heading">
