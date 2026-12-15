@@ -27,8 +27,10 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
   if (!open) return null;
 
   // `!m-0`: a `space-y-*` parent would otherwise push this full-screen layer down by its gap.
+  // data-lenis-prevent: on pages with smooth scroll, lets the wheel scroll this modal
+  // instead of the page behind it.
   return (
-    <div className="fixed inset-0 z-50 !m-0 flex items-center justify-center p-4">
+    <div data-lenis-prevent className="fixed inset-0 z-50 !m-0 flex items-center justify-center p-4">
       <div className="absolute inset-0 animate-fade-in bg-navy-950/50 backdrop-blur-sm" onClick={onClose} />
       <div
         className={cn(

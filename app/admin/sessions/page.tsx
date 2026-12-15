@@ -267,7 +267,7 @@ function SessionForm({
             <option value="all">All roles</option>
             <option value="student">Students</option>
             <option value="professional">Professionals</option>
-            <option value="entrepreneur">Entrepreneurs</option>
+            <option value="entrepreneur">Entrepreneurs and CXOs</option>
           </Select>
         </Field>
         <Field label="Capacity">
