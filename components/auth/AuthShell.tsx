@@ -50,7 +50,7 @@ export function AuthShell({ eyebrow, title, subtitle, theme = "default", childre
 
         <div className="relative">
           <h2 className="max-w-md text-balance font-heading text-display-sm font-bold leading-tight text-white">
-            {admin ? "LEAP Coach Control Center" : "Scale Human Wisdom. Become a high performance star."}
+            {admin ? "LEAP Coach Control Center" : "Scale Human Wisdom. Become a High-Performance star."}
           </h2>
           <ul className="mt-7 space-y-3.5">
             {(admin ? adminBenefits : benefits).map((b) => (

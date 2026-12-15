@@ -28,7 +28,7 @@ export default function TeamPage() {
             The people behind <span className="text-v2-gold-text">LEAP</span>
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-lg leading-7 text-v2-body">
-            Mentors, researchers, and coaches dedicated to building high-performance stars, guided by
+            Mentors, researchers, and coaches dedicated to building High-Performance stars, guided by
             decades of research and a commitment to authentic leadership.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
