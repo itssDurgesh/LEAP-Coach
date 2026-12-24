@@ -83,6 +83,14 @@ alter table public.profiles enable trigger protect_privileged_cols;
 ```
 Already signed in? Sign out and back in so the app reloads your admin profile.
 
+**More owners, from Clerk.** In Clerk → Users → the person → Metadata → Public, set
+`{ "role": "admin" }`. They become a full owner the next time they load the site;
+deleting the role puts them back to what they were. Owners made with the SQL above are
+not affected by Clerk. To apply changes at once (and so that a removed admin cannot
+avoid it), add a webhook in Clerk → Webhooks: URL `https://YOUR-DOMAIN/api/clerk/webhook`,
+event `user.updated`, and put its signing secret in `CLERK_WEBHOOK_SIGNING_SECRET`.
+Anyone who can edit users in Clerk can therefore make an owner.
+
 ## 7. Add your content
 Sign in as the admin → **Admin → Content Studio** and create your coaching topics,
 videos, assignments, tips, sessions, team, books, articles, and homepage content.
