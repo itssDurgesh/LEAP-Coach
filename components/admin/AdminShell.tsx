@@ -68,15 +68,16 @@ export function AdminShell({
   requires?: Access;
   children: React.ReactNode;
 }) {
-  const { currentUser, hydrated, signOut, courses } = useApp();
+  const { currentUser, hydrated, fresh, signOut, courses } = useApp();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = React.useState(false);
 
   React.useEffect(() => {
-    if (!hydrated) return;
+    // `fresh`: someone just made an admin still has their old profile cached here.
+    if (!hydrated || !fresh) return;
     if (!currentUser || !currentUser.isAdmin) router.replace("/admin/login");
-  }, [hydrated, currentUser, router]);
+  }, [hydrated, fresh, currentUser, router]);
 
   if (!hydrated || !currentUser || !currentUser.isAdmin) {
     return (

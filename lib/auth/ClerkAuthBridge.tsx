@@ -40,6 +40,7 @@ export function ClerkAuthBridge({ children }: { children: React.ReactNode }) {
               user.firstName ||
               user.primaryEmailAddress?.emailAddress?.split("@")[0] ||
               "Learner",
+            adminRole: user.publicMetadata.role === "admin",
           }
         : null,
       getToken: async () => {

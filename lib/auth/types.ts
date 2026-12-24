@@ -7,6 +7,8 @@ export interface AuthIdentity {
   userId: string;
   email: string;
   name: string;
+  /** Clerk public metadata says `role: "admin"` (see lib/auth/clerk-admin.ts). */
+  adminRole: boolean;
 }
 
 export type AuthActionResult = { ok: boolean; error?: string };

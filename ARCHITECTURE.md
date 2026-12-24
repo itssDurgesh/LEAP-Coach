@@ -58,7 +58,7 @@ mode fall back to inline data URLs so the admin editor still works offline.
 |---|---|---|
 | Visitor | No session | Public pages, pricing, sign-up |
 | Learner | Signed in, `profiles.role` = student / professional / entrepreneur (chosen at `/select-role`) | Learner area: topics, lessons, checkpoints, notes, discussion, sessions, account |
-| Owner | `is_admin = true` and `permissions` is null | Everything in the admin panel |
+| Owner | `is_admin = true` and `permissions` is null; set with SQL, or by `role: "admin"` in Clerk public metadata (`lib/auth/clerk-admin.ts`) | Everything in the admin panel |
 | Sub-admin | `is_admin = true` with a `permissions` list | Only the admin sections their list allows; their topics need owner approval to go live |
 | Banned | `profiles.banned = true` | Signed out on load; server routes refuse them |
 

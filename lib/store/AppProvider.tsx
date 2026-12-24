@@ -623,7 +623,7 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
             )
           : Promise.resolve();
 
-      const [data] = await Promise.all([db.loadAll(sb, userId), ensurePromise]);
+      let [data] = await Promise.all([db.loadAll(sb, userId), ensurePromise]);
       if (!active) return;
 
       // Guarantee the signed-in user is in `users` (loadAll can miss a just-created
@@ -633,6 +633,21 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
         const me = await db.fetchUser(sb, userId);
         if (!active) return;
         if (me) users = [...users, me];
+      }
+
+      // The Clerk role and the profile disagree: let the server settle it, and load
+      // again if that changed what this person may see. An owner who was never given the
+      // role in Clerk also asks, and stays an owner.
+      const me = users.find((u) => u.id === userId);
+      if (me && auth.identity && auth.identity.adminRole !== isOwner(me)) {
+        const changed = await fetch("/api/auth/sync-admin", { method: "POST" })
+          .then(async (r) => r.ok && !!(await r.json()).changed)
+          .catch(() => false);
+        if (changed) {
+          data = await db.loadAll(sb, userId);
+          users = data.users;
+        }
+        if (!active) return;
       }
 
       // Suspended account → sign out and stay logged out.
