@@ -7,6 +7,7 @@ import "./globals.css";
 import { ClerkAuthBridge } from "@/lib/auth/ClerkAuthBridge";
 import { MockAuthBridge } from "@/lib/auth/MockAuthBridge";
 import { SaveErrorBanner } from "@/components/app/SaveErrorBanner";
+import { fetchFreeMode } from "@/lib/payments/pricing";
 import { isClerkConfigured } from "@/lib/clerk/config";
 import { SUPABASE_URL } from "@/lib/supabase/config";
 import { ThemeProvider } from "@/components/theme/ThemeProvider";
@@ -161,7 +162,7 @@ const structuredData = {
       "@type": "Person",
       "@id": `${siteUrl}/#vishalgupta`,
       name: "Prof. Vishal Gupta",
-      jobTitle: "Professor of Organizational Behaviour",
+      jobTitle: "Professor of Organisational Behaviour",
       worksFor: {
         "@type": "CollegeOrUniversity",
         name: "Indian Institute of Management Ahmedabad",
@@ -176,11 +177,12 @@ const structuredData = {
   ],
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const freeMode = await fetchFreeMode();
   return (
     <html
       lang="en"
@@ -227,14 +229,14 @@ export default function RootLayout({
               signUpFallbackRedirectUrl="/select-role"
               afterSignOutUrl="/"
             >
-              <ClerkAuthBridge>
+              <ClerkAuthBridge freeMode={freeMode}>
                 {children}
                 <SaveErrorBanner />
               </ClerkAuthBridge>
             </ClerkProvider>
           ) : (
             // Mock auth: app runs entirely on localStorage demo data, no keys needed.
-            <MockAuthBridge>
+            <MockAuthBridge freeMode={freeMode}>
               {children}
               <SaveErrorBanner />
             </MockAuthBridge>

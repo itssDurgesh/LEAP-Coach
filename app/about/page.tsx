@@ -293,14 +293,11 @@ export default function AboutPage() {
       <section className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-16">
         <Reveal blur>
           <figure className="relative overflow-hidden rounded-[28px] bg-v2-gold-soft p-8 sm:p-12">
-            <span aria-hidden className="block font-heading text-6xl leading-none text-gold-500">
-              &ldquo;
-            </span>
-            <blockquote className="mt-1 max-w-3xl text-balance font-heading text-2xl font-semibold leading-snug text-heading sm:text-3xl">
-              <ProfessorQuote bare />
+            <blockquote className="max-w-3xl text-balance font-heading text-2xl font-semibold leading-snug text-heading sm:text-3xl">
+              <ProfessorQuote />
             </blockquote>
             <figcaption className="mt-5 text-sm font-semibold text-v2-gold-text">
-              Prof. Vishal Gupta, Founder · IIM Ahmedabad
+              Prof. Vishal Gupta
             </figcaption>
             <Link href="/team" className={v2Button("strong", "sm", "group mt-6")}>
               <Lightbulb className="h-4 w-4 transition-transform duration-300 ease-out-expo group-hover:rotate-12" /> Meet the people behind LEAP

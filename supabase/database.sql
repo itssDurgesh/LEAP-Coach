@@ -205,6 +205,7 @@ create table if not exists public.pricing_tiers (
   cat3              int not null,               -- all three (all-access)
   per_topic_from    int default 999,            -- "from ₹X / topic" on the pricing page
   show_upgrade_info boolean default true,       -- show learners the "why this price?" explainer
+  free_mode         boolean not null default false, -- beta switch: every topic free, prices hidden on the site
   constraint pricing_tiers_singleton check (id = 1)
 );
 insert into public.pricing_tiers (id, cat1, cat2, cat3)
@@ -605,6 +606,7 @@ alter table public.profiles      add column if not exists topic_credits jsonb de
 alter table public.profiles      add column if not exists email_opt_out boolean default false;
 alter table public.pricing_tiers add column if not exists per_topic_from int default 999;
 alter table public.pricing_tiers add column if not exists show_upgrade_info boolean default true;
+alter table public.pricing_tiers add column if not exists free_mode boolean not null default false;
 alter table public.courses       add column if not exists categories text[] default '{}';
 alter table public.courses       add column if not exists thumbnail_url text;
 alter table public.courses       add column if not exists workbook_name text;
@@ -683,7 +685,8 @@ end $$;
 -- Same rule as lib/access.ts (hasAccess): every purchase lasts one year from its
 -- own date (a topic's access_duration_days overrides that for an à-la-carte
 -- purchase), and the topic stays open while any one of them has time left.
--- Undated entitlements never lapse. Banned accounts open nothing.
+-- Undated entitlements never lapse. Banned accounts open nothing. While the beta
+-- switch (pricing_tiers.free_mode) is on, every topic counts as free.
 create or replace function public.user_has_course_access(p_user_id text, p_course_id text)
 returns boolean language sql stable security definer set search_path = public as $$
   select coalesce(p_user_id, '') <> ''
@@ -693,6 +696,7 @@ returns boolean language sql stable security definer set search_path = public as
       where c.id = p_course_id
         and (
           coalesce(c.price, 0) = 0
+          or exists (select 1 from public.pricing_tiers t where t.id = 1 and t.free_mode)
           or exists (
             select 1 from public.profiles p
             where p.id = p_user_id
@@ -845,19 +849,20 @@ drop policy if exists "payments read own" on public.payments;
 create policy "payments read own" on public.payments
   for select using ((select auth.jwt() ->> 'sub') = user_id or (select public.is_admin()));
 
--- Enrollments (HARDENED): owner/admin read; self-enrol ONLY in free topics;
--- paid enrolments are granted server-side after payment.
+-- Enrollments (HARDENED): owner/admin read; self-enrol ONLY in topics the learner
+-- may open (free, bought, or covered by a pass); buying is granted server-side.
 drop policy if exists "enrollments owner"           on public.enrollments;       -- legacy
 drop policy if exists "enrollments admin read"      on public.enrollments;       -- legacy
 drop policy if exists "enrollments read own"        on public.enrollments;
-drop policy if exists "enrollments free self-enrol" on public.enrollments;
+drop policy if exists "enrollments free self-enrol" on public.enrollments;       -- legacy
+drop policy if exists "enrollments self-enrol"      on public.enrollments;
 drop policy if exists "enrollments delete own"      on public.enrollments;
 create policy "enrollments read own" on public.enrollments
   for select using ((select auth.jwt() ->> 'sub') = user_id or (select public.is_admin()));
-create policy "enrollments free self-enrol" on public.enrollments
+create policy "enrollments self-enrol" on public.enrollments
   for insert with check (
     (select auth.jwt() ->> 'sub') = user_id
-    and exists (select 1 from public.courses c where c.id = course_id and c.price = 0)
+    and public.has_course_access(course_id)
   );
 create policy "enrollments delete own" on public.enrollments
   for delete using ((select auth.jwt() ->> 'sub') = user_id);

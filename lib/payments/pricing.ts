@@ -31,8 +31,30 @@ export async function fetchPricing(): Promise<PricingTiers> {
       cat3: data.cat3 ?? DEFAULT_PRICING.cat3,
       perTopicFrom: data.per_topic_from ?? DEFAULT_PRICING.perTopicFrom,
       showUpgradeInfo: data.show_upgrade_info ?? true,
+      freeMode: data.free_mode ?? false,
     };
   } catch {
     return DEFAULT_PRICING;
+  }
+}
+
+/**
+ * Whether the beta switch (Admin → Plans & Coupons) is on, for the first paint of the
+ * menus and the sitemap. Cached for ten minutes, like the home page, so the root
+ * layout can ask without making static pages dynamic; the store corrects it on load.
+ */
+export async function fetchFreeMode(): Promise<boolean> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !anon) return false;
+  try {
+    const res = await fetch(`${url}/rest/v1/pricing_tiers?id=eq.1&select=*`, {
+      headers: { apikey: anon },
+      next: { revalidate: 600 },
+    });
+    const rows = (await res.json()) as { free_mode?: boolean }[];
+    return res.ok && rows[0]?.free_mode === true;
+  } catch {
+    return false;
   }
 }

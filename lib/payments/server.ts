@@ -93,6 +93,9 @@ export async function quotePrice(input: {
 }): Promise<PriceQuote> {
   const sb = adminClient();
   const categories = cleanCategories(input.categories);
+  // Beta switch on: nothing is for sale. select("*") so a database without the column still answers.
+  const { data: tiersRow } = await sb.from("pricing_tiers").select("*").eq("id", 1).maybeSingle();
+  if (tiersRow?.free_mode) return base(input, 0, "Every topic is free right now, so there is nothing to pay.");
   // The categories actually granted/charged (bundle upgrades drop ones already owned).
   let resultCategories: Role[] = categories;
 

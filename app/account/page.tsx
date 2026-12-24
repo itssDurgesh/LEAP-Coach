@@ -424,9 +424,11 @@ function TelegramConnect() {
 
 /** The signed-in learner's payment receipts (RLS scopes them to their own rows). */
 function PaymentReceipts() {
-  const { payments, currentUser, getCourse } = useApp();
+  const { payments, currentUser, getCourse, pricing } = useApp();
   const mine = payments.filter((p) => p.userId === currentUser?.id);
   const [openId, setOpenId] = React.useState<string | null>(null);
+  // While everything is free, only people with receipts from before see this card.
+  if (pricing.freeMode && !mine.length) return null;
 
   return (
     <V2Card className="p-6">

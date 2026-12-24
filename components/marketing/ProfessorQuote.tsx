@@ -7,10 +7,9 @@ import { useApp } from "@/lib/store/AppProvider";
  * pages outside the home page that quote him (About, sign-in). Nothing when the
  * admin has removed every quote.
  */
-export function ProfessorQuote({ className, bare }: { className?: string; bare?: boolean }) {
+export function ProfessorQuote({ className }: { className?: string }) {
   const { siteContent } = useApp();
   const quote = siteContent.professorQuotes.find((q) => q.trim());
   if (!quote) return null;
-  // `bare` leaves out the quote marks, for layouts that draw their own.
-  return <span className={className}>{bare ? quote.trim() : <>&ldquo;{quote.trim()}&rdquo;</>}</span>;
+  return <span className={className}>&ldquo;{quote.trim()}&rdquo;</span>;
 }

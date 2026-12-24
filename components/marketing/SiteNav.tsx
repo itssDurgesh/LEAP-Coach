@@ -30,7 +30,8 @@ const links = [
  * spot of the large lockup; "done" shows everything.
  */
 export function SiteNav({ overlay = false, intro }: { overlay?: boolean; intro?: "intro" | "open" | "done" }) {
-  const { currentUser, hydrated } = useApp();
+  const { currentUser, hydrated, pricing } = useApp();
+  const shownLinks = pricing.freeMode ? links.filter((l) => l.href !== "/pricing") : links;
   const [open, setOpen] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
 
@@ -94,7 +95,7 @@ export function SiteNav({ overlay = false, intro }: { overlay?: boolean; intro?:
           )}
 
           <nav className={cn("hidden items-center gap-0.5 lg:flex", rest)}>
-            {links.map((l) => (
+            {shownLinks.map((l) => (
               <Link
                 key={l.href}
                 href={l.href}
@@ -109,7 +110,7 @@ export function SiteNav({ overlay = false, intro }: { overlay?: boolean; intro?:
             <div className="hidden items-center gap-2 lg:flex">
               {signedIn ? (
                 <>
-                  {!currentUser?.isAdmin && <PlanBadge user={currentUser} href="/pricing" />}
+                  {!currentUser?.isAdmin && !pricing.freeMode && <PlanBadge user={currentUser} href="/pricing" />}
                   <Link href={dashHref} className={v2Button("strong", "sm")}>
                     <LayoutDashboard className="h-4 w-4" />
                     {currentUser?.isAdmin ? "Control Center" : "Dashboard"}
@@ -168,7 +169,7 @@ export function SiteNav({ overlay = false, intro }: { overlay?: boolean; intro?:
 
             <div className="overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               <nav className="mt-2 space-y-1">
-                {links.map((l) => (
+                {shownLinks.map((l) => (
                   <Link
                     key={l.href}
                     href={l.href}
@@ -189,7 +190,7 @@ export function SiteNav({ overlay = false, intro }: { overlay?: boolean; intro?:
               <div className="mt-5 flex flex-col gap-2.5">
                 {signedIn ? (
                   <>
-                    {!currentUser?.isAdmin && (
+                    {!currentUser?.isAdmin && !pricing.freeMode && (
                       <div className="flex items-center gap-2 px-4 pb-1 text-sm text-muted">
                         Your plan: <PlanBadge user={currentUser} href="/pricing" />
                       </div>

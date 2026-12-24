@@ -6,6 +6,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { Container } from "@/components/marketing/Container";
 import { SectionHead } from "@/components/marketing/SectionHead";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/Reveal";
+import { useApp } from "@/lib/store/AppProvider";
 import { v2Button } from "@/components/v2/button";
 import { bundlePrice, type PricingTiers } from "@/lib/types";
 import { cn, formatINR } from "@/lib/utils";
@@ -18,9 +19,11 @@ import { cn, formatINR } from "@/lib/utils";
  */
 export function HomePricingTeaser({ pricing }: { pricing: PricingTiers }) {
   const c = useHomeContent();
+  const { pricing: live } = useApp();
   // An all-zero row means prices haven't been set in Admin → Plans & Coupons yet.
   // Advertising "₹0 / category" reads as broken, so the section hides until there
   // are real numbers — same self-hiding pattern as the mentors and books strips.
+  if (pricing.freeMode || live.freeMode) return null; // beta switch (Admin → Plans & Coupons)
   if (!pricing.cat1 && !pricing.cat3 && !pricing.perTopicFrom) return null;
 
   const tiers = [

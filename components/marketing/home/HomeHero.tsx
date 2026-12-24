@@ -281,7 +281,10 @@ export function HomeHero({ initialContent }: { initialContent?: SiteContent | nu
           {c.heroQuote && (
             <motion.figure {...rise(0.85)} className="mt-6 flex gap-3.5 pl-1">
               <span aria-hidden className="w-[3px] shrink-0 self-stretch rounded-full bg-gold-400" />
-              <blockquote className="text-pretty text-sm leading-6 text-v2-body">&ldquo;{c.heroQuote}&rdquo;</blockquote>
+              <div className="text-sm leading-6">
+                <blockquote className="text-pretty text-v2-body">&ldquo;{c.heroQuote.trim()}&rdquo;</blockquote>
+                <figcaption className="mt-1 font-semibold text-heading">{c.professorName}</figcaption>
+              </div>
             </motion.figure>
           )}
         </div>

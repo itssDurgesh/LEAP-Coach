@@ -1,7 +1,10 @@
+"use client";
+
 import Link from "next/link";
 import { ArrowRight, Linkedin, Mail, MapPin, Phone, Youtube } from "lucide-react";
 import { Container } from "@/components/marketing/Container";
 import { Logo } from "@/components/ui/Logo";
+import { useApp } from "@/lib/store/AppProvider";
 
 const socials = [
   { Icon: Youtube, href: "https://www.youtube.com/@ProfVishalGupta/videos", label: "YouTube" },
@@ -40,6 +43,7 @@ const LINK = "text-sm font-medium text-v2-body transition-colors duration-200 ho
  * read as two slabs; the card keeps the two apart.
  */
 export function SiteFooter() {
+  const { pricing } = useApp();
   return (
     <footer className="pb-5 sm:pb-8">
       <Container width="wide">
@@ -50,7 +54,7 @@ export function SiteFooter() {
               <Logo href={null} />
               <p className="mt-4 max-w-xs text-sm leading-6 text-v2-body">
                 High-quality, evidence-based learning that scales human wisdom and creates High-Performance
-                stars.
+                Stars.
               </p>
               <div className="mt-5 flex gap-2">
                 {socials.map(({ Icon, href, label }) => (
@@ -73,7 +77,7 @@ export function SiteFooter() {
               <div key={col.title} className="lg:col-span-2">
                 <h4 className={HEADING}>{col.title}</h4>
                 <ul className="mt-4 space-y-2.5">
-                  {col.links.map((l) => (
+                  {col.links.filter((l) => !(pricing.freeMode && l.href === "/pricing")).map((l) => (
                     <li key={l.label}>
                       <Link href={l.href} className={LINK}>
                         {l.label}

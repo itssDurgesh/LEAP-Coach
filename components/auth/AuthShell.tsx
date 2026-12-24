@@ -50,7 +50,7 @@ export function AuthShell({ eyebrow, title, subtitle, theme = "default", childre
 
         <div className="relative">
           <h2 className="max-w-md text-balance font-heading text-display-sm font-bold leading-tight text-white">
-            {admin ? "LEAP Coach Control Center" : "Scale Human Wisdom. Become a High-Performance star."}
+            {admin ? "LEAP Coach Control Center" : "Scale Human Wisdom. Become a High-Performance Star."}
           </h2>
           <ul className="mt-7 space-y-3.5">
             {(admin ? adminBenefits : benefits).map((b) => (
@@ -70,10 +70,7 @@ export function AuthShell({ eyebrow, title, subtitle, theme = "default", childre
           </p>
           <div className="mt-4 flex items-center gap-3">
             <ProfessorPhoto className="h-10 w-10" rounded="rounded-full" position="top" />
-            <div>
-              <p className="font-heading text-sm font-semibold text-white">Prof. Vishal Gupta</p>
-              <p className="text-xs font-medium text-v2-on-navy-muted">Professor, IIM Ahmedabad</p>
-            </div>
+            <p className="font-heading text-sm font-semibold text-white">Prof. Vishal Gupta</p>
           </div>
         </div>
       </div>

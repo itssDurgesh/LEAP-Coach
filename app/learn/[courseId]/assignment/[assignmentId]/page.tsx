@@ -11,6 +11,7 @@ import { useApp } from "@/lib/store/AppProvider";
 import { TOPIC_CREDIT_MAX } from "@/lib/credits";
 import { fetchHint } from "@/lib/hint";
 import { checkAnswer, checkpointState, type ServerQuestionState } from "@/lib/checkpoint";
+import { splitBlanks } from "@/lib/blank";
 import { cn } from "@/lib/utils";
 import { Assignment, Course, Question, Submission, Video } from "@/lib/types";
 
@@ -348,7 +349,13 @@ function QuestionCard({
   const answer = st.answer ?? q.correctAnswer;
   const explanation = st.explanation ?? q.explanation;
   const isCorrectOpt = (opt: string) => !!answer && opt.trim().toLowerCase() === answer.trim().toLowerCase();
-  const blankValue = st.status === "open" ? st.picked || "?" : answer;
+  // The line the learner's word goes on: empty until one is picked.
+  const blank = (
+    <span className="mx-0.5 inline-block min-w-[72px] border-b-2 border-heading px-1 text-center text-v2-gold-text">
+      {(isOpen ? st.picked : answer) || "\u00a0"}
+    </span>
+  );
+  const promptParts = q.type === "fill_blank" ? splitBlanks(q.prompt) : [q.prompt];
   // Short choices sit two to a row; longer ones get a full row each.
   const twoColumns = q.options.every((o) => o.length <= 22);
   const triesLeft = MAX_Q_ATTEMPTS - st.attempts;
@@ -374,18 +381,14 @@ function QuestionCard({
       </div>
 
       <p className="font-heading text-lg font-semibold leading-[23px] tracking-[-0.01em] text-heading">
-        {q.type === "fill_blank"
-          ? q.prompt.split("____").map((part, idx, arr) => (
-              <React.Fragment key={idx}>
-                {part}
-                {idx < arr.length - 1 && (
-                  <span className="mx-1 inline-block min-w-[72px] border-b-2 border-heading px-1 text-center text-v2-gold-text">
-                    {blankValue === "?" ? "\u00a0" : blankValue}
-                  </span>
-                )}
-              </React.Fragment>
-            ))
-          : q.prompt}
+        {promptParts.map((part, idx) => (
+          <React.Fragment key={idx}>
+            {idx > 0 && blank}
+            {part}
+          </React.Fragment>
+        ))}
+        {/* The author marked no gap in the sentence, so it gets a line of its own. */}
+        {q.type === "fill_blank" && promptParts.length === 1 && <span className="mt-2 block">Your answer: {blank}</span>}
       </p>
 
       <div className={q.type === "mcq" ? cn("grid gap-2", twoColumns && "sm:grid-cols-2") : "flex flex-wrap gap-2"}>
@@ -576,7 +579,7 @@ function ResultView({
             <div className="min-w-0 flex-1 space-y-2">
               <div className="flex items-start justify-between gap-3">
                 <p className="text-[15px] font-semibold leading-6 text-heading">
-                  {i + 1}. {q.prompt.replace("____", "______")}
+                  {i + 1}. {q.type === "fill_blank" ? splitBlanks(q.prompt).join("______") : q.prompt}
                 </p>
                 {tries != null && (
                   <span className={cn(CHIP, correct ? GOOD : BAD)}>{correct ? (tries <= 1 ? "1st try" : `${tries} tries`) : "revealed"}</span>

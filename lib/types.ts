@@ -94,6 +94,7 @@ export interface PricingTiers {
   cat3: number; // all three categories (all-access)
   perTopicFrom: number; // "starting from" price shown on the per-topic plan
   showUpgradeInfo?: boolean; // admin: show learners the "why this price?" explainer on the upgrade card
+  freeMode?: boolean; // admin: beta switch. Every topic is free and no price or plan is shown outside the admin panel
 }
 
 export const DEFAULT_PRICING: PricingTiers = { cat1: 6000, cat2: 10000, cat3: 17000, perTopicFrom: 999, showUpgradeInfo: true };
@@ -794,6 +795,7 @@ export interface SiteContent {
   pricingText: string;
   faqTag: string;
   faqTitle: string;
+  pricingFaqs: Faq[]; // the questions on /pricing, edited in Admin → FAQ
   ctaTitle: string;
   ctaHighlight: string; // phrase inside ctaTitle rendered in gold
   ctaText: string;
@@ -866,14 +868,14 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
       text: "Roadmaps for each path, covering leading self, people, peers, cultures and organizations.",
     },
   ],
-  featuredTag: "Featured programs",
-  featuredTitle: "Learn from the best minds",
+  featuredTag: "Coaching topics",
+  featuredTitle: "Explore LEAP catalog",
   featuredCta: "View all topics",
   professorTag: "Meet your mentor",
   professorHeading: "Learn directly from Prof. Vishal Gupta",
-  professorRole: "Professor of Organizational Behaviour, IIM Ahmedabad",
+  professorRole: "Professor of Organisational Behaviour, IIM Ahmedabad",
   professorBio:
-    "Prof. Vishal Gupta is a Professor of Organizational Behaviour at IIM Ahmedabad and a recognised authority on leadership, motivation and authentic performance. He holds a PhD from IIM Lucknow, is a past President of the Indian Academy of Management, and has written four books (including \u201cFirst Among Equals: T-R-E-A-T Leadership for L-E-A-P\u201d) and 67 research papers cited over 3,500 times. His High-Performance Leadership specialisation on Coursera has reached more than 250,000 learners, and he has trained over 300,000 professionals across 35+ organisations.",
+    "Prof. Vishal Gupta is a Professor of Organisational Behaviour at IIM Ahmedabad and a recognised authority on leadership, motivation and authentic performance. He holds a PhD from IIM Lucknow, is a past President of the Indian Academy of Management, and has written four books (including \u201cFirst Among Equals: T-R-E-A-T Leadership for L-E-A-P\u201d) and 67 research papers cited over 3,500 times. His High-Performance Leadership specialisation on Coursera has reached more than 250,000 learners, and he has trained over 300,000 professionals across 35+ organisations.",
   professorHighlights: [
     "Past President, Indian Academy of Management",
     "PhD, IIM Lucknow · B.E. (Hons), BITS Pilani",
@@ -896,7 +898,7 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   ],
   mentorsTag: "Our team",
   mentorsHeading: "Meet the people behind LEAP",
-  mentorsSubheading: "Mentors, researchers and coaches who help you become a High-Performance star.",
+  mentorsSubheading: "Mentors, researchers and coaches who help you become a High-Performance Star.",
   testimonialsTag: "In their words",
   testimonialsTitle: "What learners take away",
   booksTag: "Books",
@@ -907,8 +909,14 @@ export const DEFAULT_SITE_CONTENT: SiteContent = {
   pricingText: "One topic, one category or everything. Every price is one-time, for a full year of access.",
   faqTag: "Questions",
   faqTitle: "Before you start",
-  ctaTitle: "Ready to become a High-Performance star?",
-  ctaHighlight: "High-Performance star",
+  pricingFaqs: [
+    ["more-later", "Can I buy more categories later?", "Yes. Buy one category now and add others any time. Owning all three is the All-Access Pass."],
+    ["includes", "What does a category pass include?", "Every coaching topic in that category, current and future, plus the LEAP AI tutor and AI-graded checkpoints."],
+    ["tutor", "Do I get the LEAP Coach AI tutor on every plan?", "Yes. The AI tutor and AI-graded checkpoints are included with every enrolled topic."],
+    ["payment", "What payment methods are supported?", "UPI, cards, and netbanking via Razorpay."],
+  ].map(([id, question, answer], order) => ({ id, question, answer, order, published: true, createdAt: "2026-01-01", updatedAt: "2026-01-01" })),
+  ctaTitle: "Ready to become a High-Performance Star?",
+  ctaHighlight: "High-Performance Star",
   ctaText: "Join LEAP Coach today and start your first lesson in minutes.",
   ctaPrimary: "Start your journey",
   ctaSecondary: "I already have an account",

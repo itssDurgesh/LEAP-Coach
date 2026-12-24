@@ -187,7 +187,7 @@ function SiteContentForm({
         </Group>
 
         <Group
-          title="Featured programs"
+          title="Coaching topics"
           hint="Choose which topics appear in Content Studio: open a topic and tick Feature on the home page. Visitors who press the link below see only topics set to Show to visitors."
         >
           <SectionFields form={form} set={set} tag="featuredTag" title="featuredTitle" />

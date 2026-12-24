@@ -21,7 +21,7 @@ export function UpgradeBand() {
   const [checkout, setCheckout] = React.useState(false);
   const [showInfo, setShowInfo] = React.useState(false);
 
-  if (!currentUser) return null;
+  if (!currentUser || pricing.freeMode) return null;
   const owned = activeCategories(currentUser);
   const missing = ROLES.filter((r) => !owned.has(r.id));
   if (missing.length === 0) return null;

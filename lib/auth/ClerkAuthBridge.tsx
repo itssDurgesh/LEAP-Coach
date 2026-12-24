@@ -20,7 +20,7 @@ function clerkErr(e: unknown): string {
  * Translates Clerk's hooks into the backend-agnostic AuthBridge that AppProvider
  * consumes, then renders the provider with it.
  */
-export function ClerkAuthBridge({ children }: { children: React.ReactNode }) {
+export function ClerkAuthBridge({ children, freeMode }: { children: React.ReactNode; freeMode: boolean }) {
   const { isLoaded: authLoaded, userId, getToken } = useAuth();
   const { isLoaded: userLoaded, user } = useUser();
   const { isLoaded: signInLoaded, signIn, setActive: setActiveSignIn } = useSignIn();
@@ -161,5 +161,5 @@ export function ClerkAuthBridge({ children }: { children: React.ReactNode }) {
     [authLoaded, userLoaded, userId, user, getToken, signInLoaded, signIn, setActiveSignIn, signUpLoaded, signUp, setActiveSignUp, clerk],
   );
 
-  return <AppProvider auth={bridge}>{children}</AppProvider>;
+  return <AppProvider auth={bridge} freeMode={freeMode}>{children}</AppProvider>;
 }

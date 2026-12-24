@@ -495,6 +495,7 @@ export async function loadAll(sb: SupabaseClient, userId: string | null): Promis
           cat3: pricingRows[0].cat3,
           perTopicFrom: pricingRows[0].per_topic_from ?? 999,
           showUpgradeInfo: pricingRows[0].show_upgrade_info ?? true,
+          freeMode: pricingRows[0].free_mode ?? false,
         }
       : null,
     siteContent: (siteRows[0]?.content as SiteContent) ?? null,
@@ -825,6 +826,10 @@ export const savePricing = (sb: SupabaseClient, t: PricingTiers) =>
 // core price save when the show_upgrade_info column hasn't been migrated yet.
 export const saveUpgradeInfoFlag = (sb: SupabaseClient, show: boolean) =>
   sb.from("pricing_tiers").update({ show_upgrade_info: show }).eq("id", 1);
+
+/** The beta switch (Plans & Coupons). `select` so a write the rules drop silently comes back as no row. */
+export const saveFreeMode = (sb: SupabaseClient, on: boolean) =>
+  sb.from("pricing_tiers").update({ free_mode: on }).eq("id", 1).select("id");
 
 // ── site content (homepage CMS singleton) ──
 export const saveSiteContent = (sb: SupabaseClient, content: SiteContent) =>
