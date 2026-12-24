@@ -10,6 +10,7 @@ import { Input, Select } from "@/components/ui/Field";
 import { useApp } from "@/lib/store/AppProvider";
 import { Coupon, Role } from "@/lib/types";
 import { normalizeCode } from "@/lib/coupons";
+import { cn } from "@/lib/utils";
 
 const CATEGORY_LABELS: Record<Coupon["category"], string> = {
   all: "All categories",
@@ -23,6 +24,54 @@ export default function CouponsPage() {
     <AdminShell title="Plans & Coupons" subtitle="Create discount coupons and control eligibility" requires="owner">
       <Coupons />
     </AdminShell>
+  );
+}
+
+/** The beta switch. Saved on its own, at once, so it never waits on the price form below. */
+function FreeModeSwitch() {
+  const { pricing, saveFreeMode, hydrated } = useApp();
+  const [busy, setBusy] = React.useState(false);
+  const [error, setError] = React.useState("");
+  const on = !!pricing.freeMode;
+
+  async function toggle() {
+    setBusy(true);
+    const res = await saveFreeMode(!on);
+    setBusy(false);
+    setError(res.ok ? "" : res.error ?? "Couldn't save. Please try again.");
+  }
+
+  return (
+    <Card padded>
+      <div className="flex items-start justify-between gap-6">
+        <div>
+          <h2 id="free-mode" className="font-heading text-base font-semibold text-heading">
+            Hide pricing and make every topic free
+          </h2>
+          <p className="mt-1 max-w-2xl text-sm text-muted">
+            For the beta. The pricing page, plans, upgrade offers and prices disappear from the site, and anyone who signs in can
+            enroll in any topic without paying. Your prices and coupons stay saved here and come back when you turn this off.
+          </p>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-checked={on}
+          aria-labelledby="free-mode"
+          disabled={busy || !hydrated}
+          onClick={toggle}
+          className={cn(
+            "relative h-7 w-12 shrink-0 rounded-full transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-500 focus-visible:ring-offset-2 disabled:opacity-50",
+            on ? "bg-green-600" : "bg-v2-line-strong",
+          )}
+        >
+          <span className={cn("absolute left-1 top-1 h-5 w-5 rounded-full bg-white transition-transform duration-200", on && "translate-x-5")} />
+        </button>
+      </div>
+      <p role="status" className={cn("mt-3 text-sm font-medium", error ? "text-red-600" : on ? "text-green-700" : "text-muted")}>
+        {error || (on ? "On: visitors see a free site." : "Off: prices are visible.")}
+      </p>
+    </Card>
   );
 }
 
@@ -126,6 +175,7 @@ function PricingEditor() {
               cat3: form.cat3,
               perTopicFrom: form.perTopicFrom,
               showUpgradeInfo: form.showUpgradeInfo !== false,
+              freeMode: pricing.freeMode, // owned by the switch above
             });
             setSaved(true);
             setTimeout(() => setSaved(false), 2000);
@@ -176,6 +226,8 @@ function Coupons() {
 
   return (
     <div className="space-y-6">
+      <FreeModeSwitch />
+
       {/* Plan prices */}
       <PricingEditor />
 

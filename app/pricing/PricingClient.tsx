@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import NumberFlow from "@number-flow/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowRight, Check, Crown, BookOpen, Sparkles, ShieldCheck, Layers } from "lucide-react";
@@ -14,16 +15,9 @@ import { SmoothScroll } from "@/components/motion/SmoothScroll";
 import { v2Button } from "@/components/v2/button";
 import { CheckoutModal } from "@/components/CheckoutModal";
 import { useApp } from "@/lib/store/AppProvider";
-import { Role, ROLES, bundlePrice, PricingTiers } from "@/lib/types";
+import { Faq, Role, ROLES, bundlePrice, PricingTiers } from "@/lib/types";
 import { activeCategories } from "@/lib/access";
 import { cn, formatINR } from "@/lib/utils";
-
-const faqs = [
-  { id: "more-later", question: "Can I buy more categories later?", answer: "Yes. Buy one category now and add others any time. Owning all three is the All-Access Pass." },
-  { id: "includes", question: "What does a category pass include?", answer: "Every coaching topic in that category, current and future, plus the LEAP AI tutor and AI-graded checkpoints." },
-  { id: "tutor", question: "Do I get the LEAP Coach AI tutor on every plan?", answer: "Yes. The AI tutor and AI-graded checkpoints are included with every enrolled topic." },
-  { id: "payment", question: "What payment methods are supported?", answer: "UPI, cards, and netbanking via Razorpay." },
-];
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 // Rupees that roll to the new amount, formatted like formatINR.
@@ -35,8 +29,8 @@ const INR = { style: "currency", currency: "INR", maximumFractionDigits: 0 } as 
  * Once the client store hydrates we prefer its `pricing` (identical value, but also picks
  * up an in-session admin change without a reload).
  */
-export function PricingClient({ initialPricing }: { initialPricing: PricingTiers }) {
-  const { currentUser, hydrated, courses, pricing: storePricing } = useApp();
+export function PricingClient({ initialPricing, initialFaqs }: { initialPricing: PricingTiers; initialFaqs: Faq[] }) {
+  const { currentUser, hydrated, courses, siteContent, pricing: storePricing } = useApp();
   const pricing = hydrated ? storePricing : initialPricing;
   const [selected, setSelected] = React.useState<Role[]>([]);
   const [checkoutBundle, setCheckoutBundle] = React.useState<Role[] | null>(null);
@@ -50,7 +44,11 @@ export function PricingClient({ initialPricing }: { initialPricing: PricingTiers
   const owned = [...activeCategories(currentUser)];
   const allAccess = owned.length >= 3;
 
+  const faqs = (hydrated ? siteContent.pricingFaqs : initialFaqs).filter((f) => f.published).sort((a, b) => a.order - b.order);
+
   const reduce = useReducedMotion();
+  // The server already redirects; this covers a switch made since this page loaded.
+  if (pricing.freeMode) redirect("/courses");
   const toggle = (r: Role) => setSelected((s) => (s.includes(r) ? s.filter((x) => x !== r) : [...s, r]));
   const bundleAmount = selected.length ? bundlePrice(pricing, selected.length) : 0;
   // Bundling saves against buying the same categories one at a time.
@@ -245,13 +243,15 @@ export function PricingClient({ initialPricing }: { initialPricing: PricingTiers
           </StaggerItem>
         </Stagger>
 
-        {/* FAQ: questions open one at a time */}
-        <Reveal className="mx-auto mt-16 max-w-3xl">
-          <h2 className="text-center font-heading text-2xl font-bold tracking-[-0.015em] text-heading">Frequently asked questions</h2>
-          <div className="mt-6">
-            <FaqList items={faqs} defaultOpen={faqs[0].id} />
-          </div>
-        </Reveal>
+        {/* FAQ (Admin → FAQ): questions open one at a time */}
+        {faqs.length > 0 && (
+          <Reveal className="mx-auto mt-16 max-w-3xl">
+            <h2 className="text-center font-heading text-2xl font-bold tracking-[-0.015em] text-heading">Frequently asked questions</h2>
+            <div className="mt-6">
+              <FaqList items={faqs} defaultOpen={faqs[0].id} />
+            </div>
+          </Reveal>
+        )}
       </section>
 
       <SiteFooter />

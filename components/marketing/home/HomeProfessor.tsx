@@ -89,15 +89,12 @@ function Quotes({ quotes, author }: { quotes: string[]; author: string }) {
   return (
     <figure className="relative overflow-hidden rounded-[28px] bg-v2-navy px-7 py-12 shadow-v2-card sm:px-14 sm:py-16">
       <span aria-hidden className="absolute -bottom-28 -right-16 h-64 w-64 rounded-full bg-gold-400/15" />
-      <span aria-hidden className="block font-heading text-6xl leading-none text-gold-400">
-        &ldquo;
-      </span>
       <blockquote
         key={at}
         aria-live="polite"
-        className="relative mt-1 max-w-4xl animate-fade-in text-balance font-heading text-display-sm font-semibold leading-[1.25] text-white"
+        className="relative max-w-4xl animate-fade-in text-balance font-heading text-display-sm font-semibold leading-[1.25] text-white"
       >
-        {quotes[at]}
+        &ldquo;{quotes[at].trim()}&rdquo;
       </blockquote>
       <figcaption className="relative mt-7 flex flex-wrap items-center justify-between gap-4">
         <span className="flex items-center gap-3.5">

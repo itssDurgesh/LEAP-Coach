@@ -47,7 +47,7 @@ interface OwnedTopic {
 
 function MyTopics() {
   const app = useApp();
-  const { currentUser, courses, tracks, isEnrolled, courseProgress, courseExpiresAt, lastActivityAt } = app;
+  const { currentUser, courses, tracks, isEnrolled, courseProgress, courseExpiresAt, lastActivityAt, pricing } = app;
   const [filter, setFilter] = React.useState<Filter>("all");
   const [sort, setSort] = React.useState<Sort>("recent");
   if (!currentUser) return null;
@@ -95,7 +95,7 @@ function MyTopics() {
         title="My topics"
         description="Every coaching topic you have unlocked, in one place."
         actions={
-          <>
+          !pricing.freeMode && <>
             <span className="inline-flex items-center gap-1.5 rounded-full bg-v2-gold-soft px-3 py-1.5 text-xs font-semibold leading-[18px] text-v2-gold-text">
               <Layers className="h-3.5 w-3.5" /> {catalogName} &nbsp;·&nbsp; {plan.categories} of 3 unlocked
             </span>

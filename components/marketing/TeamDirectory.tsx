@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { Linkedin, Youtube, Instagram, Globe, Mail, Compass, LucideIcon } from "lucide-react";
-import { Tag } from "@/components/marketing/SectionHead";
 import { Avatar } from "@/components/ui/Avatar";
 import { V2_AVATAR } from "@/components/v2/ui";
 import { useApp } from "@/lib/store/AppProvider";
@@ -75,8 +74,6 @@ function MemberLinks({ links, align = "center" }: { links?: TeamLinks; align?: "
   );
 }
 
-const groupLabel = (g: string) => TEAM_GROUPS.find((x) => x.id === g)?.label ?? g;
-
 export function TeamDirectory() {
   const { teamMembers, hydrated , ensureTeamPhotos } = useApp();
 
@@ -139,10 +136,7 @@ export function TeamDirectory() {
             className="relative w-full max-w-2xl overflow-hidden rounded-[28px] bg-card p-8 text-center shadow-v2-card"
           >
             <Avatar src={f.photoUrl} name={f.name} size={150} className={`relative mx-auto ring-4 ring-v2-gold-soft ${V2_AVATAR}`} />
-            <div className="relative mt-4">
-              <Tag>{groupLabel(f.group)}</Tag>
-            </div>
-            <h2 className="relative mt-3 font-heading text-2xl font-bold tracking-[-0.015em] text-heading sm:text-3xl">{f.name}</h2>
+            <h2 className="relative mt-5 font-heading text-2xl font-bold tracking-[-0.015em] text-heading sm:text-3xl">{f.name}</h2>
             <p className="relative mt-1 font-medium text-v2-gold-text">{f.title}</p>
             <ClampText text={f.bio} limit={260} className="relative mx-auto mt-4 max-w-xl leading-7 text-v2-body" />
             {f.vision && (

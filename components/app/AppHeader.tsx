@@ -58,7 +58,7 @@ function UnreadBadge({ count, className }: { count: number; className?: string }
 }
 
 export function AppHeader() {
-  const { currentUser, signOut, unreadAnnouncements } = useApp();
+  const { currentUser, signOut, unreadAnnouncements, pricing } = useApp();
   const pathname = usePathname();
   const router = useRouter();
   const [menuOpen, setMenuOpen] = React.useState(false);
@@ -146,7 +146,7 @@ export function AppHeader() {
                           label: "My profile",
                         },
                         { href: "/account", icon: Settings, label: "Account settings" },
-                        { href: "/pricing", icon: Layers, label: `Your plan: ${planFor(currentUser).label}` },
+                        ...(pricing.freeMode ? [] : [{ href: "/pricing", icon: Layers, label: `Your plan: ${planFor(currentUser).label}` }]),
                       ].map((item) => (
                         <Link
                           key={item.label}
@@ -221,7 +221,7 @@ export function AppHeader() {
             <div className="overflow-y-auto overscroll-contain px-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
               <div className="mt-3 flex flex-wrap items-center gap-2">
                 <CreditBadge user={currentUser} align="left" />
-                <PlanBadge user={currentUser} href="/pricing" />
+                {!pricing.freeMode && <PlanBadge user={currentUser} href="/pricing" />}
               </div>
 
               <nav className="mt-4 border-t border-hair">

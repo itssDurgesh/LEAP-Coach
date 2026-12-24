@@ -54,7 +54,7 @@ export default async function Home() {
         {/* ── What you get ── */}
         <HomeHowItWorks />
 
-        {/* ── Featured programs (admin picks the topics) ── */}
+        {/* ── Coaching topics (admin picks the topics) ── */}
         <HomeFeatured />
 
         {/* ── Platform numbers (admin-editable) ── */}

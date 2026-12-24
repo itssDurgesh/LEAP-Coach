@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { usePathname } from "next/navigation";
 import {
   Announcement,
   AppNotification,
@@ -384,6 +385,8 @@ interface AppContextValue extends AppState {
   // category-bundle pass: grant access to all topics in the given categories.
   purchaseBundle(categories: Role[], skipPersist?: boolean): void;
   savePricing(tiers: PricingTiers): void;
+  /** The beta switch: every topic free, no prices or plans shown. Owner only. */
+  saveFreeMode(on: boolean): Promise<{ ok: boolean; error?: string }>;
   // progress
   isVideoCompleted(videoId: string, userId?: string): boolean;
   markVideoComplete(videoId: string): void;
@@ -545,8 +548,12 @@ function uid(prefix: string) {
   return `${prefix}_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
 }
 
-export function AppProvider({ auth, children }: { auth: AuthBridge; children: React.ReactNode }) {
-  const [state, setState] = React.useState<AppState>(realMode ? emptyState : seedState);
+/** `freeMode`: the beta switch as the server last read it, so the first paint already hides prices. */
+export function AppProvider({ auth, freeMode, children }: { auth: AuthBridge; freeMode: boolean; children: React.ReactNode }) {
+  const [state, setState] = React.useState<AppState>(() => {
+    const s = realMode ? emptyState() : seedState();
+    return { ...s, pricing: { ...s.pricing, freeMode } };
+  });
   const [hydrated, setHydrated] = React.useState(false);
   const [fresh, setFresh] = React.useState(false); // see AppContextValue.fresh
   const [saveError, setSaveError] = React.useState<string | null>(null);
@@ -890,7 +897,16 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
 
   // Lookup indexes (see the note above `pair`). Separate memos, so a change to one
   // list (a new notification, a like) does not rebuild the indexes of the others.
-  const courseIdx = React.useMemo(() => indexCourses(state.courses), [state.courses]);
+  // Beta switch: outside the admin panel every topic costs nothing, so each screen and
+  // access check treats it as free (the database does the same). The stored prices are
+  // untouched, and the admin panel keeps reading and saving those.
+  const inAdmin = usePathname().startsWith("/admin");
+  const allFree = !!state.pricing.freeMode && !inAdmin;
+  const courses = React.useMemo(
+    () => (allFree ? state.courses.map((c) => (c.price > 0 ? { ...c, price: 0 } : c)) : state.courses),
+    [state.courses, allFree],
+  );
+  const courseIdx = React.useMemo(() => indexCourses(courses), [courses]);
   const userById = React.useMemo(() => firstBy(state.users, (u) => u.id), [state.users]);
   liveRef.current = {
     courses: state.courses,
@@ -1158,6 +1174,7 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
 
     return {
       ...state,
+      courses,
       hydrated,
       fresh,
       saveError,
@@ -2386,6 +2403,23 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
           fire(db.saveUpgradeInfoFlag(sb, tiers.showUpgradeInfo !== false), true); // optional column, best effort
         }
       },
+      async saveFreeMode(on) {
+        if (!isOwner(currentUser)) return { ok: false, error: "Only the owner can change this." };
+        if (sb) {
+          const { data, error } = await db.saveFreeMode(sb, on);
+          if (error || !data?.length) {
+            console.error("[supabase] saveFreeMode", error);
+            return {
+              ok: false,
+              error: /free_mode/.test(error?.message ?? "")
+                ? "Run supabase/migrations/2026-12-25-beta-free-mode.sql in the Supabase SQL editor first, then try again."
+                : "Couldn't save. Please try again.",
+            };
+          }
+        }
+        setState((s) => ({ ...s, pricing: { ...s.pricing, freeMode: on } }));
+        return { ok: true };
+      },
 
       // ── admin: homepage CMS / team / books ──
       async saveSiteContent(content) {
@@ -2540,6 +2574,7 @@ export function AppProvider({ auth, children }: { auth: AuthBridge; children: Re
     hydrated,
     fresh,
     saveError,
+    courses,
     courseIdx,
     userById,
     completedVideos,

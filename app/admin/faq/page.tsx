@@ -12,7 +12,7 @@ import { Faq } from "@/lib/types";
 
 export default function AdminFaqPage() {
   return (
-    <AdminShell title="FAQ" subtitle="Manage the questions shown on your public Help Center" requires="homepage">
+    <AdminShell title="FAQ" subtitle="The questions on the home page, the FAQ page and the pricing page" requires="homepage">
       <FaqAdmin />
     </AdminShell>
   );
@@ -21,31 +21,85 @@ export default function AdminFaqPage() {
 const newId = () => `faq_${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
 
 function FaqAdmin() {
-  const { faqs, saveFaq, deleteFaq } = useApp();
+  const { faqs, saveFaq, deleteFaq, siteContent, saveSiteContent } = useApp();
+  const [error, setError] = React.useState("");
+
+  // The pricing questions are part of the site content document, saved as a whole.
+  async function savePricingFaqs(next: Faq[]) {
+    const res = await saveSiteContent({ ...siteContent, pricingFaqs: next });
+    setError(res.ok ? "" : res.error ?? "Couldn't save. Please try again.");
+  }
+
+  return (
+    <div className="space-y-10">
+      <FaqSection
+        title="Home page and FAQ page"
+        hint="The FAQ page lists every published question. The home page shows the first five, and hides the section while there are none."
+        faqs={faqs}
+        onSave={(changed) => changed.forEach(saveFaq)}
+        onDelete={deleteFaq}
+      />
+      <FaqSection
+        title="Pricing page"
+        hint="Shown under the plans on the pricing page."
+        faqs={siteContent.pricingFaqs}
+        onSave={(changed) =>
+          savePricingFaqs([
+            ...siteContent.pricingFaqs.map((f) => changed.find((c) => c.id === f.id) ?? f),
+            ...changed.filter((c) => !siteContent.pricingFaqs.some((f) => f.id === c.id)),
+          ])
+        }
+        onDelete={(id) => savePricingFaqs(siteContent.pricingFaqs.filter((f) => f.id !== id))}
+        error={error}
+      />
+    </div>
+  );
+}
+
+function FaqSection({
+  title,
+  hint,
+  faqs,
+  onSave,
+  onDelete,
+  error,
+}: {
+  title: string;
+  hint: string;
+  faqs: Faq[];
+  /** Every question that changed, in one call: a reorder changes two. */
+  onSave: (changed: Faq[]) => void;
+  onDelete: (id: string) => void;
+  error?: string;
+}) {
   const [editing, setEditing] = React.useState<Faq | null>(null);
   const [composing, setComposing] = React.useState(false);
 
   const sorted = [...faqs].sort((a, b) => (a.order !== b.order ? a.order - b.order : a.createdAt < b.createdAt ? -1 : 1));
 
-  const touch = (f: Faq, patch: Partial<Faq>) => saveFaq({ ...f, ...patch, updatedAt: new Date().toISOString() });
+  const patched = (f: Faq, patch: Partial<Faq>) => ({ ...f, ...patch, updatedAt: new Date().toISOString() });
 
   function move(f: Faq, dir: -1 | 1) {
     const idx = sorted.findIndex((x) => x.id === f.id);
     const swap = sorted[idx + dir];
     if (!swap) return;
-    touch(f, { order: swap.order });
-    touch(swap, { order: f.order });
+    onSave([patched(f, { order: swap.order }), patched(swap, { order: f.order })]);
   }
 
   return (
-    <div className="space-y-5">
-      {!composing && !editing && (
-        <div className="flex justify-end">
+    <section className="space-y-5">
+      <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="max-w-xl">
+          <h2 className="font-heading text-lg font-bold text-heading">{title}</h2>
+          <p className="mt-1 text-sm text-muted">{hint}</p>
+        </div>
+        {!composing && !editing && (
           <Button onClick={() => setComposing(true)}>
             <Plus className="h-4 w-4" /> New question
           </Button>
-        </div>
-      )}
+        )}
+      </div>
+      {error && <p className="text-sm font-medium text-red-600">{error}</p>}
 
       {(composing || editing) && (
         <Form
@@ -57,7 +111,7 @@ function FaqAdmin() {
             setEditing(null);
           }}
           onSave={(f) => {
-            saveFaq(f);
+            onSave([f]);
             setComposing(false);
             setEditing(null);
           }}
@@ -67,7 +121,7 @@ function FaqAdmin() {
       <Card className="overflow-hidden">
         <div className="flex items-center gap-2 border-b border-hair px-5 py-4">
           <HelpCircle className="h-5 w-5 text-gold-600" />
-          <h2 className="font-heading text-base font-semibold text-heading">All questions · {faqs.length}</h2>
+          <h3 className="font-heading text-base font-semibold text-heading">All questions · {faqs.length}</h3>
         </div>
         {sorted.length === 0 ? (
           <p className="px-5 py-10 text-center text-sm text-faint">No FAQs yet. Add your first above.</p>
@@ -89,13 +143,13 @@ function FaqAdmin() {
                   <button onClick={() => move(f, 1)} disabled={i === sorted.length - 1} title="Move down" className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-surface-2 hover:text-heading disabled:opacity-30">
                     <ArrowDown className="h-4 w-4" />
                   </button>
-                  <button onClick={() => touch(f, { published: !f.published })} title={f.published ? "Unpublish" : "Publish"} className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-surface-2 hover:text-heading">
+                  <button onClick={() => onSave([patched(f, { published: !f.published })])} title={f.published ? "Unpublish" : "Publish"} className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-surface-2 hover:text-heading">
                     {f.published ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
                   </button>
                   <button onClick={() => { setComposing(false); setEditing(f); }} title="Edit" className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-surface-2 hover:text-heading">
                     <Pencil className="h-4 w-4" />
                   </button>
-                  <button onClick={() => { if (confirm("Delete this FAQ?")) deleteFaq(f.id); }} title="Delete" className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-red-50 hover:text-red-600">
+                  <button onClick={() => { if (confirm("Delete this FAQ?")) onDelete(f.id); }} title="Delete" className="grid h-8 w-8 place-items-center rounded-lg text-faint hover:bg-red-50 hover:text-red-600">
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
@@ -104,7 +158,7 @@ function FaqAdmin() {
           </ul>
         )}
       </Card>
-    </div>
+    </section>
   );
 }
 

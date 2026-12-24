@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   title: "Frequently asked questions",
   description:
-    "Answers to common questions about LEAP Coach: how the AI tutor works, pricing, courses, and getting started with Prof. Vishal Gupta's leadership coaching.",
+    "Answers to common questions about LEAP Coach: how the AI tutor works, courses, and getting started with Prof. Vishal Gupta's leadership coaching.",
   alternates: { canonical: "/faq" },
 };
 

@@ -249,6 +249,7 @@ Discussion tab at that comment.
 | Step | Where |
 |---|---|
 | Price is worked out on the server, with pay-the-difference for upgrades and coupon checks | `lib/payments/server.ts` (`quotePrice`) |
+| Beta switch (`pricing_tiers.free_mode`): hides all pricing and makes every topic free, in the screens, at checkout and in the database rules | Admin → Plans & Coupons, `lib/store/AppProvider.tsx`, `user_has_course_access()` |
 | An order is created | `POST /api/payments/razorpay/order` |
 | The learner pays in Razorpay Checkout | `components/CheckoutModal.tsx` |
 | The signature is verified and the payment fulfilled | `POST /api/payments/razorpay/verify` → `processPayment()` |

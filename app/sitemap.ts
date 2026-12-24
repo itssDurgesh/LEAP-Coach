@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { fetchFreeMode } from "@/lib/payments/pricing";
 
 // Canonical host — keep in sync with NEXT_PUBLIC_SITE_URL (www is primary).
 const siteUrl = (
@@ -23,9 +24,10 @@ const routes: Array<{
   { path: "privacy", priority: 0.3, changeFrequency: "yearly" },
 ];
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const lastModified = new Date();
-  return routes.map((r) => ({
+  const freeMode = await fetchFreeMode(); // the pricing page is hidden during the beta
+  return routes.filter((r) => !(freeMode && r.path === "pricing")).map((r) => ({
     url: r.path ? `${siteUrl}/${r.path}` : `${siteUrl}/`,
     lastModified,
     changeFrequency: r.changeFrequency,

@@ -39,6 +39,6 @@ const mockAuth: AuthBridge = {
 };
 
 /** Auth backend used when Clerk isn't configured (localStorage demo mode). */
-export function MockAuthBridge({ children }: { children: React.ReactNode }) {
-  return <AppProvider auth={mockAuth}>{children}</AppProvider>;
+export function MockAuthBridge({ children, freeMode }: { children: React.ReactNode; freeMode: boolean }) {
+  return <AppProvider auth={mockAuth} freeMode={freeMode}>{children}</AppProvider>;
 }

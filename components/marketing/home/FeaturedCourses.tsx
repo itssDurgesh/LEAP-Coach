@@ -28,7 +28,7 @@ const pickFeatured = (courses: Course[]): Course[] => {
     .slice(0, 9);
 };
 
-/** The "Featured programs" section of the home page: heading, link to the catalog, carousel. */
+/** The "Coaching topics" section of the home page: heading, link to the catalog, carousel. */
 export function HomeFeatured() {
   const c = useHomeContent();
   return (

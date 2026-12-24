@@ -27,6 +27,7 @@ import { Button } from "@/components/ui/Button";
 import { Input, Textarea, Select, Field } from "@/components/ui/Field";
 import { useApp } from "@/lib/store/AppProvider";
 import { Course, Question, Resource, ReviewsMode, Role, ROLES, courseCategories, isOwner } from "@/lib/types";
+import { hasBlank } from "@/lib/blank";
 import { cn, formatINR } from "@/lib/utils";
 import { uploadMedia } from "@/lib/supabase/storage";
 import { isClerkConfigured } from "@/lib/clerk/config";
@@ -1109,6 +1110,16 @@ function AssignmentEditor({
   function update(i: number, patch: Partial<DraftQuestion>) {
     setQuestions(questions.map((q, idx) => (idx === i ? { ...q, ...patch } : q)));
   }
+  /** Puts ____ at the cursor (or over the selected word), with a space on each side. */
+  function insertBlank(i: number) {
+    const { prompt, tmpId } = questions[i];
+    const el = document.getElementById(`prompt-${tmpId}`) as HTMLTextAreaElement | null;
+    const before = prompt.slice(0, el?.selectionStart ?? prompt.length);
+    const after = prompt.slice(el?.selectionEnd ?? prompt.length);
+    update(i, {
+      prompt: `${before}${/\S$/.test(before) ? " " : ""}____${/^\w/.test(after) ? " " : ""}${after}`,
+    });
+  }
 
   return (
     <div className="rounded-xl border border-hair p-4">
@@ -1156,11 +1167,24 @@ function AssignmentEditor({
               </button>
             </div>
             <Textarea
+              id={`prompt-${q.tmpId}`}
               value={q.prompt}
               onChange={(e) => update(i, { prompt: e.target.value })}
               placeholder={q.type === "fill_blank" ? "Sentence with ____ for the blank" : "Question prompt"}
               className="min-h-[56px] text-sm"
             />
+            {q.type === "fill_blank" && (
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <Button type="button" size="sm" variant="outline" onClick={() => insertBlank(i)}>
+                  Insert blank
+                </Button>
+                {q.prompt.trim() && !hasBlank(q.prompt) && (
+                  <p className="text-xs font-medium text-red-600">
+                    No blank yet. Click where the missing word goes, then press Insert blank.
+                  </p>
+                )}
+              </div>
+            )}
             <div className="mt-2 grid grid-cols-2 gap-2">
               {q.options.map((opt, oi) => (
                 <div key={oi} className="flex items-center gap-1.5">
