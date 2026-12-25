@@ -268,7 +268,7 @@ function PathsScene({ progress }: { progress?: MotionValue<number> }) {
                   </span>
                   <ArrowUpRight className="h-4 w-4 text-heading opacity-0 transition-opacity duration-200 group-hover:opacity-100" strokeWidth={2.25} />
                 </span>
-                <span className="mt-4 block font-heading text-lg font-semibold leading-[23px] text-heading">For {rolePlural(role.id).toLowerCase()}</span>
+                <span className="mt-4 block font-heading text-lg font-semibold leading-[23px] text-heading">For {rolePlural(role.id).replace(/^./, (c) => c.toLowerCase())}</span>
                 <span className="mt-1 block text-xs font-medium leading-[18px] text-v2-body">{role.tagline}</span>
               </Link>
             </Pop>
